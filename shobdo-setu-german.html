@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>শব্দসেতু: বাংলায় জার্মান শিখুন</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&display=swap">
+<style>
+:root{--ink:#14213d;--paper:#f6f7f9;--card:#fff;--line:#dfe3ea;--blue:#1d4ed8;--gold:#f2b705;--ok:#137a4b;--bad:#b42318;--mute:#5c667a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.7 "Hind Siliguri",system-ui,sans-serif}
+header{background:var(--ink);color:#fff;padding:26px 18px;border-bottom:6px solid var(--gold)}
+.wrap{max-width:900px;margin:0 auto}
+header h1{margin:0;font-size:2rem;line-height:1.3}
+header p{margin:4px 0 0;opacity:.85}
+main{padding:20px 16px 60px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 14px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.levels{display:flex;gap:8px;flex-wrap:wrap}
+.levels button[aria-pressed="true"],.tabs button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:14px 0 4px}
+.bar i{display:block;height:100%;background:var(--gold)}
+.list{display:grid;gap:10px;margin-top:16px}
+.list button{display:flex;justify-content:space-between;gap:12px;text-align:left;padding:14px 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+h2{margin:18px 0 4px;line-height:1.4}
+h3{margin:0 0 8px}
+.de{font-weight:700;font-size:1.1rem}
+.mute{color:var(--mute);font-size:.93rem}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:10px 0}
+.row:last-child{border:0}
+.flash{text-align:center;padding:36px 14px}
+.flash .de{font-size:1.8rem}
+.big{display:block;width:100%;margin-top:14px;padding:16px;font-size:1.15rem;font-weight:700;background:var(--blue);border-color:var(--blue);color:#fff}
+.opt{padding:14px}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.opt.ok{border-color:var(--ok);background:#e5f5ec}
+.opt.bad{border-color:var(--bad);background:#fdecea}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>শব্দসেতু</h1>
+<p>বাংলায় জার্মান শিখুন, A1 থেকে B2 · <span lang="de">Deutsch lernen</span></p>
+</div></header>
+<main class="wrap" id="app"></main>
+<p id="note" role="status" style="position:fixed;bottom:0;left:0;right:0;margin:0;padding:6px 12px;text-align:center;background:var(--card);font-size:.9rem"></p>
+<footer class="wrap mute" style="padding:0 16px 48px">মানুষের কণ্ঠের রেকর্ডিং: <a href="https://commons.wikimedia.org/wiki/Category:German_pronunciation" target="_blank" rel="noopener">Wikimedia Commons</a> (প্রতিটি ফাইলের পাতায় বক্তা ও লাইসেন্স আছে)</footer>
+
+<script>
+// নতুন লেসন যোগ করতে এই তালিকায় আরেকটি অবজেক্ট বসান।
+// words: [জার্মান, বাংলা উচ্চারণ, বাংলা অর্থ]  quiz: [প্রশ্ন, সঠিক উত্তর, ভুল ১, ভুল ২]
+const L = [
+{id:"a1-1",lv:"A1",t:"সম্ভাষণ (Begrüßung)",
+ g:"পরিচিত বা বয়সে ছোটদের <b>du</b> (তুমি) বলা হয়। অপরিচিত বা সম্মানিত কাউকে <b>Sie</b> (আপনি) বলা হয়। Sie সবসময় বড় হাতের S দিয়ে লেখা হয়।",
+ d:[["Hallo! Wie geht es dir?","হ্যালো! তুমি কেমন আছ?"],["Danke, gut. Und dir?","ধন্যবাদ, ভালো। আর তুমি?"]],
+ w:[["Hallo","হালো","হ্যালো"],["Guten Morgen","গুটেন মর্গেন","শুভ সকাল"],["Guten Tag","গুটেন টাক","শুভ দিন"],["Guten Abend","গুটেন আবেন্ট","শুভ সন্ধ্যা"],["Tschüss","চ্যুস","বিদায়"],["Danke","ডাঙ্কে","ধন্যবাদ"],["Bitte","বিটে","দয়া করে / স্বাগতম"]],
+ q:[["'শুভ সকাল' জার্মানে কী?","Guten Morgen","Guten Abend","Tschüss"],["অপরিচিত একজন বড় মানুষকে কোনটি বলবেন?","Wie geht es Ihnen?","Wie geht es dir?","Wie geht's, du?"],["'Tschüss' মানে কী?","বিদায়","ধন্যবাদ","হ্যালো"]]},
+{id:"a1-2",lv:"A1",t:"নিজের পরিচয় (Sich vorstellen)",
+ g:"ক্রিয়াপদ কর্তা অনুযায়ী বদলায়: <b>ich heiße, du heißt</b>; <b>ich komme, du kommst</b>; <b>ich bin, du bist</b>। সাধারণ বাক্যে ক্রিয়া দ্বিতীয় স্থানে বসে।",
+ d:[["Wie heißt du?","তোমার নাম কী?"],["Ich heiße Rafi. Ich komme aus Bangladesch.","আমার নাম রাফি। আমি বাংলাদেশ থেকে এসেছি।"]],
+ w:[["ich","ইশ","আমি"],["du","ডু","তুমি"],["Ich heiße …","ইশ হাইসে","আমার নাম …"],["Ich komme aus …","ইশ কমে আউস","আমি … থেকে এসেছি"],["Ich wohne in …","ইশ ভোনে ইন","আমি … এ থাকি"],["der Student","ডেয়া শ্টুডেন্ট","ছাত্র"],["die Studentin","ডি শ্টুডেন্টিন","ছাত্রী"]],
+ q:[["Ich ___ aus Bangladesch.","komme","kommst","kommt"],["Du ___ Student.","bist","bin","ist"],["'Ich wohne in Dhaka' মানে কী?","আমি ঢাকায় থাকি","আমি ঢাকা থেকে এসেছি","আমি ঢাকায় যাচ্ছি"]]},
+{id:"a1-3",lv:"A1",t:"সংখ্যা (Zahlen)",
+ g:"১৩ থেকে ১৯ পর্যন্ত সংখ্যা সাধারণত <b>ছোট সংখ্যা + zehn</b>: drei + zehn = dreizehn। ব্যতিক্রম: sechzehn, siebzehn।",
+ d:[["Wie alt bist du?","তোমার বয়স কত?"],["Ich bin zwanzig Jahre alt.","আমার বয়স বিশ বছর।"]],
+ w:[["eins","আইন্স","১"],["zwei","ৎস্ভাই","২"],["drei","ড্রাই","৩"],["vier","ফিয়া","৪"],["fünf","ফ্যুন্ফ","৫"],["zehn","ৎসেন","১০"],["zwanzig","ৎস্ভানৎসিশ","২০"]],
+ q:[["'drei' কত?","৩","২","১৩"],["১৭ জার্মানে কী?","siebzehn","siebenzig","siebenzehn"],["'zwanzig' কত?","২০","১২","২"]]},
+{id:"a1-4",lv:"A1",t:"পরিবার (Familie)",
+ g:"জার্মানে প্রতিটি বিশেষ্যের একটি আর্টিকেল আছে: <b>der</b> (পুং), <b>die</b> (স্ত্রী), <b>das</b> (ক্লীব)। শব্দ আর আর্টিকেল একসাথে মুখস্থ করুন। বহুবচনে die বসে।",
+ d:[["Hast du Geschwister?","তোমার কি ভাইবোন আছে?"],["Ja, ich habe einen Bruder und eine Schwester.","হ্যাঁ, আমার এক ভাই ও এক বোন আছে।"]],
+ w:[["die Mutter","ডি মুটা","মা"],["der Vater","ডেয়া ফাটা","বাবা"],["der Bruder","ডেয়া ব্রুডা","ভাই"],["die Schwester","ডি শ্ভেস্টা","বোন"],["die Eltern","ডি এল্টান","বাবা-মা"],["das Kind","ডাস কিন্ট","শিশু"]],
+ q:[["___ Mutter","die","der","das"],["___ Kind","das","der","die"],["Ich habe ___ Bruder.","einen","ein","eine"]]},
+{id:"a1-5",lv:"A1",t:"খাবার অর্ডার (Im Café)",
+ g:"ভদ্রভাবে কিছু চাইতে বলুন <b>Ich möchte …</b> অথবা <b>Ich hätte gern …</b>। পুংলিঙ্গ শব্দে কর্মকারকে ein হয়ে যায় <b>einen</b>।",
+ d:[["Was möchten Sie?","আপনি কী নেবেন?"],["Ich möchte einen Kaffee, bitte.","আমাকে একটি কফি দিন।"]],
+ w:[["das Wasser","ডাস ভাসা","পানি"],["der Kaffee","ডেয়া কাফে","কফি"],["der Tee","ডেয়া টে","চা"],["das Brot","ডাস ব্রোট","রুটি"],["der Reis","ডেয়া রাইস","ভাত"],["die Rechnung","ডি রেশনুং","বিল"]],
+ q:[["Ich möchte ___ Tee.","einen","eine","ein"],["'বিলটা দিন' বলতে কোনটি?","Die Rechnung, bitte.","Das Brot, bitte.","Danke, gut."],["'das Wasser' মানে কী?","পানি","ভাত","চা"]]},
+{id:"a1-6",lv:"A1",t:"দিন ও সময় (Tage und Uhrzeit)",
+ g:"দিনের আগে <b>am</b> (am Montag), ঘড়ির সময়ের আগে <b>um</b> (um acht Uhr) বসে।",
+ d:[["Wann hast du Deutschkurs?","তোমার জার্মান ক্লাস কখন?"],["Am Freitag um zehn Uhr.","শুক্রবার দশটায়।"]],
+ w:[["Montag","মোনটাক","সোমবার"],["Freitag","ফ্রাইটাক","শুক্রবার"],["Sonntag","জনটাক","রবিবার"],["heute","হয়টে","আজ"],["morgen","মর্গেন","আগামীকাল"],["die Uhr","ডি উয়া","ঘড়ি"]],
+ q:[["___ Montag","am","um","im"],["___ neun Uhr","um","am","an"],["'heute' মানে কী?","আজ","গতকাল","আগামীকাল"]]},
+{id:"a2-1",lv:"A2",t:"অতীতের কথা (Perfekt)",
+ g:"কথায় অতীত বোঝাতে <b>haben/sein + Partizip II</b>। Partizip II বাক্যের শেষে বসে। চলাচল বা অবস্থার পরিবর্তন বোঝালে সাধারণত sein: Ich <b>bin</b> gegangen।",
+ d:[["Was hast du gestern gemacht?","গতকাল তুমি কী করেছ?"],["Ich habe Deutsch gelernt und bin früh ins Bett gegangen.","আমি জার্মান পড়েছি আর তাড়াতাড়ি ঘুমাতে গেছি।"]],
+ w:[["gestern","গেস্টান","গতকাল"],["gemacht","গেমাখট","করেছি"],["gelernt","গেলেয়ান্ট","শিখেছি"],["gegangen","গেগাঙেন","গিয়েছি"],["gegessen","গেগেসেন","খেয়েছি"],["gefahren","গেফারেন","(গাড়িতে) গিয়েছি"]],
+ q:[["Ich ___ nach Sylhet gefahren.","bin","habe","ist"],["Er ___ Reis gegessen.","hat","ist","habe"],["Wir haben Deutsch ___.","gelernt","lernen","lernt"]]},
+{id:"b1-1",lv:"B1",t:"কারণ ও মতামত (weil, dass)",
+ g:"<b>weil</b> (কারণ) ও <b>dass</b> (যে) দিয়ে শুরু অধীন বাক্যে ক্রিয়া সবার <b>শেষে</b> যায়: …, weil ich in Deutschland studieren <b>möchte</b>.",
+ d:[["Warum lernst du Deutsch?","তুমি জার্মান শিখছ কেন?"],["Weil ich in Deutschland studieren möchte.","কারণ আমি জার্মানিতে পড়তে চাই।"]],
+ w:[["weil","ভাইল","কারণ"],["dass","ডাস","যে"],["die Meinung","ডি মাইনুং","মতামত"],["die Ausbildung","ডি আউসবিল্ডুং","পেশাগত প্রশিক্ষণ"],["die Bewerbung","ডি বেভেয়াবুং","আবেদন"],["die Erfahrung","ডি এয়াফারুং","অভিজ্ঞতা"]],
+ q:[["Ich bleibe zu Hause, weil ich krank ___.","bin","ich bin","sein"],["সঠিক বাক্য কোনটি?","Ich glaube, dass er heute kommt.","Ich glaube, dass er kommt heute.","Ich glaube, dass kommt er heute."],["'die Bewerbung' মানে কী?","আবেদন","অভিজ্ঞতা","মতামত"]]},
+{id:"b2-1",lv:"B2",t:"কল্পনা ও বিনয় (Konjunktiv II)",
+ g:"অবাস্তব শর্ত বা বিনয়ী অনুরোধে <b>wäre, hätte, könnte, würde + Infinitiv</b>: Wenn ich mehr Zeit <b>hätte</b>, <b>würde</b> ich mehr lesen.",
+ d:[["Könnten Sie mir bitte weiterhelfen?","আপনি কি আমাকে একটু সাহায্য করতে পারবেন?"],["Wenn ich Sie wäre, würde ich früher anfangen.","আমি আপনার জায়গায় হলে আগে শুরু করতাম।"]],
+ w:[["wäre","ভেরে","হতাম / হতো"],["hätte","হেটে","থাকত"],["könnte","ক্যোনটে","পারতাম"],["würde","ভ্যুর্ডে","করতাম (সহায়ক)"],["die Voraussetzung","ডি ফোরাউসজেৎসুং","পূর্বশর্ত"],["sich bewerben","জিশ বেভেয়াবেন","আবেদন করা"]],
+ q:[["Wenn ich reich ___, würde ich reisen.","wäre","bin","war"],["সবচেয়ে বিনয়ী অনুরোধ কোনটি?","Könnten Sie das wiederholen?","Wiederholen Sie!","Du wiederholst das."],["Wenn ich Zeit ___, käme ich.","hätte","habe","hatte"]]}
+,{id:"a1-abc",lv:"A1",t:"বর্ণমালা ও উচ্চারণ (Alphabet)",
+ g:"জার্মানে ২৬টি অক্ষরের সাথে আছে <b>ä, ö, ü, ß</b>। <b>ch</b>: ich-এ নরম 'শ'-এর মতো, Buch-এ গলার 'খ'। <b>sch</b> = শ, <b>ei</b> = আই, <b>ie</b> = লম্বা ঈ, <b>eu</b> = অয়। শব্দের শুরুতে <b>sp, st</b> = শ্প, শ্ট। <b>w</b> = ভ, <b>v</b> সাধারণত ফ।",
+ d:[["Wie schreibt man das?","এটা কীভাবে বানান করে?"],["Buchstabieren Sie bitte.","অনুগ্রহ করে বানান করুন।"]],
+ w:[["ich","ইশ","আমি"],["das Buch","ডাস বুখ","বই"],["die Schule","ডি শুলে","স্কুল"],["mein","মাইন","আমার"],["die Liebe","ডি লীবে","ভালোবাসা"],["der Sport","ডেয়া শ্পোর্ট","খেলাধুলা"],["die Straße","ডি শ্ট্রাসে","রাস্তা"]],
+ q:[["'ei' এর উচ্চারণ কী?","আই","ঈ","অয়"],["'ie' এর উচ্চারণ কী?","ঈ","আই","এ"],["'w' সাধারণত কেমন শোনায়?","ভ","ওয়","ফ"],["'Sport' এর শুরুতে কী ধ্বনি?","শ্প","স্প","প"]]},
+{id:"a1-sein",lv:"A1",t:"sein, haben ও ক্রিয়ার রূপ",
+ g:"<b>sein</b>: ich bin, du bist, er/sie/es ist, wir sind, ihr seid, sie/Sie sind।<br><b>haben</b>: ich habe, du hast, er hat, wir haben, ihr habt, sie haben।<br><b>নিয়মিত ক্রিয়া (lernen)</b>: ich lerne, du lernst, er lernt, wir lernen, ihr lernt, sie lernen।",
+ d:[["Bist du müde?","তুমি কি ক্লান্ত?"],["Ja, ich bin müde und ich habe Hunger.","হ্যাঁ, আমি ক্লান্ত আর আমার ক্ষুধা লেগেছে।"]],
+ w:[["sein","জাইন","হওয়া"],["haben","হাবেন","থাকা"],["lernen","লেয়ানেন","শেখা"],["arbeiten","আরবাইটেন","কাজ করা"],["müde","ম্যুডে","ক্লান্ত"],["der Hunger","ডেয়া হুঙা","ক্ষুধা"]],
+ q:[["Wir ___ aus Dhaka.","sind","seid","ist"],["Du ___ ein Buch.","hast","habt","hat"],["Er ___ Deutsch.","lernt","lerne","lernst"],["Ihr ___ hier.","seid","sind","bist"]]},
+{id:"a1-frage",lv:"A1",t:"প্রশ্ন করা (W-Fragen)",
+ g:"W-প্রশ্নে প্রশ্নশব্দ আগে, ক্রিয়া দ্বিতীয় স্থানে: <b>Wo wohnst du?</b> হ্যাঁ/না প্রশ্নে ক্রিয়া শুরুতে: <b>Wohnst du hier?</b>",
+ d:[["Woher kommst du?","তুমি কোথা থেকে এসেছ?"],["Was machst du?","তুমি কী করো?"]],
+ w:[["wer","ভেয়া","কে"],["was","ভাস","কী"],["wo","ভো","কোথায়"],["woher","ভোহেয়া","কোথা থেকে"],["wann","ভান","কখন"],["wie","ভী","কেমন / কীভাবে"],["warum","ভারুম","কেন"]],
+ q:[["___ wohnst du? In Dhaka.","Wo","Wer","Wann"],["___ ist das? Das ist Karim.","Wer","Wo","Wie"],["সঠিক হ্যাঁ/না প্রশ্ন কোনটি?","Kommst du heute?","Du heute kommst?","Heute du kommst?"],["'warum' মানে কী?","কেন","কখন","কোথায়"]]},
+{id:"a1-neg",lv:"A1",t:"না বলা (nicht, kein)",
+ g:"আর্টিকেল ছাড়া বা <b>ein</b> যুক্ত বিশেষ্যের না-বোধকে <b>kein/keine</b>: Ich habe kein Auto. ক্রিয়া, বিশেষণ বা নির্দিষ্ট জিনিসের ক্ষেত্রে <b>nicht</b>: Ich komme nicht.",
+ d:[["Hast du ein Auto?","তোমার কি গাড়ি আছে?"],["Nein, ich habe kein Auto. Ich fahre nicht.","না, আমার গাড়ি নেই। আমি চালাই না।"]],
+ w:[["nicht","নিশট","না"],["kein","কাইন","কোনো … না"],["nein","নাইন","না (উত্তরে)"],["das Auto","ডাস আউটো","গাড়ি"],["die Zeit","ডি ৎসাইট","সময়"],["nie","নী","কখনো না"]],
+ q:[["Ich habe ___ Zeit.","keine","kein","nicht"],["Er kommt heute ___.","nicht","kein","keine"],["Das ist ___ Auto.","kein","keine","nicht ein"],["'nie' মানে কী?","কখনো না","এখন না","সবসময়"]]},
+{id:"a1-fall",lv:"A1",t:"আর্টিকেল, কারক ও বহুবচন",
+ g:"<b>Nominativ</b> (কর্তা): der, die, das, die।<br><b>Akkusativ</b> (কর্ম): <b>den</b>, die, das, die।<br><b>Dativ</b> (কাকে/কার সাথে): dem, der, dem, den।<br>বহুবচন শব্দভেদে আলাদা: der Tisch → die Tische, die Frau → die Frauen, das Kind → die Kinder।",
+ d:[["Ich sehe den Mann.","আমি লোকটিকে দেখছি।"],["Ich helfe der Frau.","আমি মহিলাটিকে সাহায্য করছি।"]],
+ w:[["der Tisch","ডেয়া টিশ","টেবিল"],["der Stuhl","ডেয়া শ্টুল","চেয়ার"],["die Frau","ডি ফ্রাউ","মহিলা"],["der Mann","ডেয়া মান","পুরুষ"],["die Kinder","ডি কিন্ডা","শিশুরা"],["helfen","হেলফেন","সাহায্য করা"]],
+ q:[["Ich kaufe ___ Tisch.","den","der","dem"],["Ich helfe ___ Frau.","der","die","den"],["das Kind এর বহুবচন?","die Kinder","die Kinds","die Kinde"],["___ Mann ist hier.","Der","Den","Dem"]]},
+{id:"a1-modal",lv:"A1",t:"Modal ক্রিয়া (können, müssen …)",
+ g:"Modal ক্রিয়া দ্বিতীয় স্থানে, মূল ক্রিয়া <b>শেষে</b>: Ich <b>kann</b> Deutsch <b>sprechen</b>। ich kann, du kannst; ich muss, du musst; ich will, du willst; ich darf, du darfst।",
+ d:[["Kannst du schwimmen?","তুমি কি সাঁতার পারো?"],["Nein, aber ich will es lernen.","না, তবে আমি শিখতে চাই।"]],
+ w:[["können","ক্যোনেন","পারা"],["müssen","ম্যুসেন","করতে হওয়া"],["wollen","ভোলেন","চাওয়া"],["dürfen","ড্যুরফেন","অনুমতি থাকা"],["sprechen","শ্প্রেশেন","কথা বলা"],["schwimmen","শ্ভিমেন","সাঁতার কাটা"]],
+ q:[["Ich ___ Deutsch sprechen.","kann","kannst","können"],["Du ___ heute arbeiten.","musst","muss","müssen"],["সঠিক বাক্য কোনটি?","Ich will Deutsch lernen.","Ich will lernen Deutsch.","Ich Deutsch will lernen."],["'dürfen' মানে কী?","অনুমতি থাকা","বাধ্য হওয়া","চাওয়া"]]},
+{id:"a1-trenn",lv:"A1",t:"বিচ্ছেদযোগ্য ক্রিয়া ও আদেশ",
+ g:"<b>aufstehen</b>-এর মতো ক্রিয়ায় উপসর্গ বাক্যের শেষে যায়: Ich <b>stehe</b> um sieben <b>auf</b>।<br><b>Imperativ</b>: Komm! (du), Kommt! (ihr), Kommen Sie! (Sie)।",
+ d:[["Wann stehst du auf?","তুমি কখন ঘুম থেকে ওঠো?"],["Ich stehe um sieben Uhr auf.","আমি সাতটায় উঠি।"]],
+ w:[["aufstehen","আউফশ্টেহেন","ঘুম থেকে ওঠা"],["einkaufen","আইনকাউফেন","কেনাকাটা করা"],["anrufen","আনরুফেন","ফোন করা"],["fernsehen","ফেয়ানজেহেন","টিভি দেখা"],["Warten Sie!","ভার্টেন জী","অপেক্ষা করুন"]],
+ q:[["Ich rufe dich ___.","an","auf","ein"],["Er ___ um acht auf.","steht","aufsteht","stehen"],["Sie-রূপে আদেশ কোনটি?","Kommen Sie!","Komm!","Kommt!"],["'einkaufen' মানে কী?","কেনাকাটা করা","বিক্রি করা","ফোন করা"]]},
+{id:"a1-poss",lv:"A1",t:"মালিকানা ও অবস্থান",
+ g:"<b>mein, dein, sein, ihr, unser</b>; স্ত্রীলিঙ্গ ও বহুবচনে শেষে <b>-e</b>: meine Mutter।<br>অবস্থান বোঝাতে <b>in, auf, unter, neben</b> + Dativ: auf dem Tisch।",
+ d:[["Wo ist mein Handy?","আমার ফোন কোথায়?"],["Es liegt auf dem Tisch.","ওটা টেবিলের উপর আছে।"]],
+ w:[["die Wohnung","ডি ভোনুং","ফ্ল্যাট"],["das Zimmer","ডাস ৎসিমা","ঘর"],["die Küche","ডি ক্যুশে","রান্নাঘর"],["auf","আউফ","উপরে"],["unter","উন্টা","নিচে"],["neben","নেবেন","পাশে"],["das Handy","ডাস হেন্ডি","মোবাইল"]],
+ q:[["Das ist ___ Mutter.","meine","mein","meinen"],["Das Buch liegt auf ___ Tisch.","dem","den","der"],["'unter' মানে কী?","নিচে","উপরে","পাশে"],["'die Küche' মানে কী?","রান্নাঘর","শোবার ঘর","গোসলখানা"]]},
+{id:"a1-shop",lv:"A1",t:"বাজার ও রাস্তা খোঁজা",
+ g:"দাম জানতে <b>Was kostet …?</b> পথ জানতে <b>Wo ist …?</b> বা <b>Wie komme ich zum/zur …?</b>",
+ d:[["Was kostet das?","এটার দাম কত?"],["Wie komme ich zum Bahnhof? Geradeaus und dann links.","স্টেশনে কীভাবে যাব? সোজা, তারপর বাঁয়ে।"]],
+ w:[["kaufen","কাউফেন","কেনা"],["teuer","টয়া","দামি"],["billig","বিলিশ","সস্তা"],["links","লিংক্স","বাঁয়ে"],["rechts","রেশ্টস","ডানে"],["geradeaus","গেরাডেআউস","সোজা"],["der Bahnhof","ডেয়া বানহোফ","রেলস্টেশন"]],
+ q:[["'teuer' এর বিপরীত?","billig","links","neu"],["'rechts' মানে কী?","ডানে","বাঁয়ে","সোজা"],["দাম জানতে কী বলবেন?","Was kostet das?","Wo ist das?","Wer ist das?"],["Wie komme ich ___ Bahnhof?","zum","zur","im"]]},
+{id:"a1-body",lv:"A1",t:"শরীর, ডাক্তার ও আবহাওয়া",
+ g:"ব্যথা বলতে <b>Ich habe …schmerzen</b> বা <b>Mein Kopf tut weh</b>। আবহাওয়ায় <b>es</b> ব্যবহার হয়: Es regnet. Es ist heiß.",
+ d:[["Was fehlt Ihnen?","আপনার কী সমস্যা?"],["Ich habe Kopfschmerzen und Fieber.","আমার মাথাব্যথা আর জ্বর।"]],
+ w:[["der Kopf","ডেয়া কপ্ফ","মাথা"],["der Bauch","ডেয়া বাউখ","পেট"],["das Fieber","ডাস ফীবা","জ্বর"],["der Arzt","ডেয়া আর্ৎস্ট","ডাক্তার"],["Es regnet.","এস রেগনেট","বৃষ্টি হচ্ছে"],["heiß","হাইস","গরম"],["kalt","কাল্ট","ঠান্ডা"]],
+ q:[["'der Bauch' মানে কী?","পেট","মাথা","হাত"],["___ regnet.","Es","Er","Das Wetter ist"],["'kalt' এর বিপরীত?","heiß","neu","billig"],["Mein Kopf tut ___.","weh","gut","krank"]]},
+{id:"a1-job",lv:"A1",t:"পেশা ও কাজ",
+ g:"পেশা বলতে আর্টিকেল লাগে না: <b>Ich bin Lehrer.</b> স্ত্রীলিঙ্গে সাধারণত <b>-in</b> যোগ হয়: Lehrerin।",
+ d:[["Was bist du von Beruf?","তোমার পেশা কী?"],["Ich bin Programmierer und arbeite bei einer Firma.","আমি প্রোগ্রামার, একটি কোম্পানিতে কাজ করি।"]],
+ w:[["der Beruf","ডেয়া বেরুফ","পেশা"],["der Lehrer","ডেয়া লেরা","শিক্ষক"],["die Ärztin","ডি এর্ৎস্টিন","মহিলা ডাক্তার"],["der Koch","ডেয়া কখ","রাঁধুনি"],["die Firma","ডি ফিরমা","কোম্পানি"],["die Arbeit","ডি আরবাইট","কাজ"]],
+ q:[["Ich bin ___.","Lehrer","ein Lehrer von","der Lehrer von Beruf"],["'Lehrer' এর স্ত্রীলিঙ্গ?","Lehrerin","Lehrere","Lehrerfrau"],["'der Koch' মানে কী?","রাঁধুনি","চালক","শিক্ষক"],["Was bist du von ___?","Beruf","Arbeit","Firma"]]}
+,
+{"id": "a2-weil", "lv": "A2", "t": "কারণ বলা (weil)", "g": "<b>weil</b> দিয়ে কারণ বলি, তখন ক্রিয়া <b>শেষে</b> যায়: Ich bleibe zu Hause, weil ich krank <b>bin</b>.", "d": [["Warum kommst du nicht?", "তুমি আসছ না কেন?"], ["Weil ich arbeiten muss.", "কারণ আমাকে কাজ করতে হবে।"]], "w": [["weil", "ভাইল", "কারণ"], ["leider", "লাইডা", "দুঃখজনকভাবে"], ["krank", "ক্রাংক", "অসুস্থ"], ["die Prüfung", "ডি প্রুফুং", "পরীক্ষা"], ["der Termin", "ডেয়া টেয়ামিন", "অ্যাপয়েন্টমেন্ট"], ["absagen", "আপজাগেন", "বাতিল করা"]], "q": [["Ich lerne, weil ich eine Prüfung ___.", "habe", "ich habe", "haben"], ["'leider' মানে কী?", "দুঃখজনকভাবে", "হয়তো", "অবশ্যই"], ["'absagen' মানে কী?", "বাতিল করা", "রাজি হওয়া", "জিজ্ঞেস করা"]]},
+{"id": "a2-vergleich", "lv": "A2", "t": "তুলনা করা", "g": "দুইটির তুলনায় <b>-er als</b>: größer als। সমান হলে <b>so … wie</b>। সেরা: <b>am …-sten</b>।", "d": [["Ist Dhaka größer als Chattogram?", "ঢাকা কি চট্টগ্রামের চেয়ে বড়?"], ["Ja, viel größer.", "হ্যাঁ, অনেক বড়।"]], "w": [["groß", "গ্রোস", "বড়"], ["klein", "ক্লাইন", "ছোট"], ["schnell", "শ্নেল", "দ্রুত"], ["langsam", "লাংজাম", "ধীর"], ["besser", "বেসা", "আরও ভালো"], ["am liebsten", "আম লীবস্টেন", "সবচেয়ে বেশি পছন্দ"]], "q": [["Ali ist größer ___ Rafi.", "als", "wie", "so"], ["Er ist so alt ___ ich.", "wie", "als", "dann"], ["'gut' এর তুলনামূলক রূপ?", "besser", "guter", "am gut"]]},
+{"id": "a2-dativ", "lv": "A2", "t": "কাকে দেওয়া (Dativ)", "g": "যাকে দেওয়া হয় সে <b>Dativ</b>: mir, dir, ihm, ihr। Ich gebe <b>dir</b> das Buch.", "d": [["Kannst du mir helfen?", "তুমি কি আমাকে সাহায্য করতে পারবে?"], ["Klar, ich helfe dir.", "অবশ্যই, আমি তোমাকে সাহায্য করব।"]], "w": [["mir", "মিয়া", "আমাকে"], ["dir", "ডিয়া", "তোমাকে"], ["ihm", "ঈম", "তাকে (পুরুষ)"], ["schenken", "শেংকেন", "উপহার দেওয়া"], ["gefallen", "গেফালেন", "পছন্দ হওয়া"], ["gehören", "গেহ্যোরেন", "মালিকানায় থাকা"]], "q": [["Das Kleid gefällt ___.", "mir", "mich", "ich"], ["Ich helfe ___.", "ihm", "ihn", "er"], ["'schenken' মানে কী?", "উপহার দেওয়া", "ধার নেওয়া", "বিক্রি করা"]]},
+{"id": "a2-reflex", "lv": "A2", "t": "নিজের কাজ (sich)", "g": "কিছু ক্রিয়ার সাথে <b>sich</b> থাকে: ich freue <b>mich</b>, du freust <b>dich</b>, er freut <b>sich</b>।", "d": [["Freust du dich auf die Reise?", "ভ্রমণের জন্য কি তুমি উচ্ছ্বসিত?"], ["Ja, ich freue mich sehr.", "হ্যাঁ, আমি খুব খুশি।"]], "w": [["sich freuen", "জিশ ফ্রয়েন", "খুশি হওয়া"], ["sich waschen", "জিশ ভাশেন", "নিজেকে ধোয়া"], ["sich treffen", "জিশ ট্রেফেন", "দেখা করা"], ["sich beeilen", "জিশ বেআইলেন", "তাড়াতাড়ি করা"], ["sich erinnern", "জিশ এয়াইনান", "মনে পড়া"], ["die Reise", "ডি রাইজে", "ভ্রমণ"]], "q": [["Ich freue ___.", "mich", "dich", "sich"], ["Er beeilt ___.", "sich", "mich", "uns"], ["'sich treffen' মানে কী?", "দেখা করা", "বিদায় নেওয়া", "মনে পড়া"]]},
+{"id": "a2-wenn", "lv": "A2", "t": "যদি ও যখন (wenn)", "g": "<b>wenn</b>-বাক্যে ক্রিয়া শেষে। তারপরের বাক্য ক্রিয়া দিয়ে শুরু: Wenn ich Zeit habe, <b>komme</b> ich.", "d": [["Was machst du, wenn es regnet?", "বৃষ্টি হলে তুমি কী করো?"], ["Wenn es regnet, bleibe ich zu Hause.", "বৃষ্টি হলে আমি বাসায় থাকি।"]], "w": [["wenn", "ভেন", "যদি / যখন"], ["dann", "ডান", "তাহলে"], ["bleiben", "ব্লাইবেন", "থাকা"], ["der Urlaub", "ডেয়া উয়ালাউপ", "ছুটি"], ["das Wetter", "ডাস ভেটা", "আবহাওয়া"], ["vielleicht", "ফিলাইশট", "হয়তো"]], "q": [["Wenn ich Zeit habe, ___ ich.", "komme", "ich komme", "kommen"], ["Wenn er müde ___, schläft er.", "ist", "sein", "bin"], ["'vielleicht' মানে কী?", "হয়তো", "কখনো না", "সবসময়"]]},
+{"id": "b1-rel", "lv": "B1", "t": "যে, যা (Relativsatz)", "g": "বিশেষ্য সম্পর্কে বাড়তি তথ্য: der Mann, <b>der</b> dort steht। আর্টিকেল অনুযায়ী der/die/das, ক্রিয়া শেষে।", "d": [["Wer ist die Frau, die dort sitzt?", "ওখানে বসা মহিলাটি কে?"], ["Das ist die Lehrerin, die uns hilft.", "উনি সেই শিক্ষক যিনি আমাদের সাহায্য করেন।"]], "w": [["der Kollege", "ডেয়া কলেগে", "সহকর্মী"], ["die Nachbarin", "ডি নাখবারিন", "প্রতিবেশী (নারী)"], ["kennen", "কেনেন", "চেনা"], ["erklären", "এয়াক্লেরেন", "বুঝিয়ে বলা"], ["empfehlen", "এম্পফেলেন", "সুপারিশ করা"], ["zuverlässig", "ৎসুফেয়ালেসিশ", "নির্ভরযোগ্য"]], "q": [["Der Mann, ___ dort steht, ist mein Chef.", "der", "den", "das"], ["Das Buch, ___ ich lese, ist gut.", "das", "der", "die"], ["'zuverlässig' মানে কী?", "নির্ভরযোগ্য", "অলস", "বিখ্যাত"]]},
+{"id": "b1-passiv", "lv": "B1", "t": "কাজটি হয় (Passiv)", "g": "কে করল তা গুরুত্বপূর্ণ না হলে <b>werden + Partizip II</b>: Das Haus <b>wird gebaut</b>.", "d": [["Wann wird das Paket geliefert?", "প্যাকেটটি কখন পৌঁছানো হবে?"], ["Es wird morgen geliefert.", "আগামীকাল পৌঁছানো হবে।"]], "w": [["liefern", "লীফান", "পৌঁছে দেওয়া"], ["bauen", "বাউয়েন", "নির্মাণ করা"], ["reparieren", "রেপারীরেন", "মেরামত করা"], ["bestellen", "বেশ্টেলেন", "অর্ডার করা"], ["bezahlen", "বেৎসালেন", "টাকা দেওয়া"], ["der Vertrag", "ডেয়া ফেয়াট্রাক", "চুক্তি"]], "q": [["Das Auto ___ repariert.", "wird", "ist werden", "hat"], ["Die Häuser werden ___.", "gebaut", "bauen", "baut"], ["'der Vertrag' মানে কী?", "চুক্তি", "বিল", "ঠিকানা"]]},
+{"id": "b1-umzu", "lv": "B1", "t": "উদ্দেশ্য বলা (um … zu, damit)", "g": "একই কর্তা হলে <b>um … zu + Infinitiv</b>; ভিন্ন কর্তা হলে <b>damit</b>।", "d": [["Wozu sparst du Geld?", "তুমি কিসের জন্য টাকা জমাচ্ছ?"], ["Um in Deutschland zu studieren.", "জার্মানিতে পড়ার জন্য।"]], "w": [["sparen", "শ্পারেন", "সঞ্চয় করা"], ["das Visum", "ডাস ভীজুম", "ভিসা"], ["beantragen", "বেআনট্রাগেন", "আবেদন করা"], ["die Unterlagen", "ডি উন্টালাগেন", "কাগজপত্র"], ["damit", "ডামিট", "যাতে"], ["verbessern", "ফেয়াবেসান", "উন্নত করা"]], "q": [["Ich lerne, um die Prüfung zu ___.", "bestehen", "bestehe", "bestanden"], ["Ich erkläre es, ___ du es verstehst.", "damit", "um", "zu"], ["'die Unterlagen' মানে কী?", "কাগজপত্র", "ভাড়া", "নিয়ম"]]},
+{"id": "b1-obwohl", "lv": "B1", "t": "যদিও ও তাই (obwohl, deshalb)", "g": "<b>obwohl</b>-বাক্যে ক্রিয়া শেষে। <b>deshalb</b>-এর পরপরই ক্রিয়া: deshalb <b>gehe</b> ich.", "d": [["Du arbeitest, obwohl du krank bist?", "অসুস্থ হয়েও তুমি কাজ করছ?"], ["Ja, deshalb gehe ich heute früh.", "হ্যাঁ, তাই আজ আগে চলে যাব।"]], "w": [["obwohl", "অপভোল", "যদিও"], ["deshalb", "ডেসহাল্প", "তাই"], ["trotzdem", "ট্রৎসডেম", "তবুও"], ["die Überstunden", "ডি ইউবাশ্টুন্ডেন", "ওভারটাইম"], ["der Stress", "ডেয়া শ্ট্রেস", "মানসিক চাপ"], ["sich ausruhen", "জিশ আউসরুয়েন", "বিশ্রাম নেওয়া"]], "q": [["Er geht spazieren, obwohl es ___.", "regnet", "es regnet", "regnen"], ["Ich bin müde, deshalb ___ ich.", "schlafe", "ich schlafe", "schlafen"], ["'trotzdem' মানে কী?", "তবুও", "কারণ", "আগে"]]},
+{"id": "b1-job", "lv": "B1", "t": "চাকরির ইন্টারভিউ", "g": "অভিজ্ঞতা বলতে <b>seit</b> + বর্তমান কাল: Ich arbeite <b>seit</b> drei Jahren als Entwickler.", "d": [["Warum möchten Sie bei uns arbeiten?", "আমাদের এখানে কাজ করতে চান কেন?"], ["Weil ich mich weiterentwickeln möchte.", "কারণ আমি নিজেকে আরও উন্নত করতে চাই।"]], "w": [["das Vorstellungsgespräch", "ডাস ফোরশ্টেলুংসগেশপ্রেশ", "ইন্টারভিউ"], ["die Stärke", "ডি শ্টেয়াকে", "শক্তির দিক"], ["die Schwäche", "ডি শ্ভেশে", "দুর্বলতা"], ["das Gehalt", "ডাস গেহাল্ট", "বেতন"], ["die Stelle", "ডি শ্টেলে", "পদ"], ["kündigen", "ক্যুন্ডিগেন", "চাকরি ছাড়া"]], "q": [["Ich arbeite ___ zwei Jahren hier.", "seit", "vor", "für"], ["'das Gehalt' মানে কী?", "বেতন", "ছুটি", "পদ"], ["'die Schwäche' মানে কী?", "দুর্বলতা", "শক্তি", "লক্ষ্য"]]},
+{"id": "b2-passivmodal", "lv": "B2", "t": "Modal সহ Passiv", "g": "গঠন: <b>modal + Partizip II + werden</b>: Der Antrag <b>muss unterschrieben werden</b>.", "d": [["Bis wann muss der Antrag eingereicht werden?", "আবেদনটি কবের মধ্যে জমা দিতে হবে?"], ["Er muss bis Freitag eingereicht werden.", "শুক্রবারের মধ্যে জমা দিতে হবে।"]], "w": [["der Antrag", "ডেয়া আনট্রাক", "আবেদনপত্র"], ["einreichen", "আইনরাইশেন", "জমা দেওয়া"], ["die Frist", "ডি ফ্রিস্ট", "সময়সীমা"], ["unterschreiben", "উন্টাশ্রাইবেন", "স্বাক্ষর করা"], ["genehmigen", "গেনেমিগেন", "অনুমোদন করা"], ["die Behörde", "ডি বেহ্যোর্ডে", "সরকারি দপ্তর"]], "q": [["Das Formular muss ___ werden.", "ausgefüllt", "ausfüllen", "ausfüllt"], ["'die Frist' মানে কী?", "সময়সীমা", "জরিমানা", "অনুমতি"], ["'genehmigen' মানে কী?", "অনুমোদন করা", "বাতিল করা", "পাঠানো"]]},
+{"id": "b2-konnektor", "lv": "B2", "t": "যুক্তি সাজানো (je … desto)", "g": "<b>je</b> + তুলনা (ক্রিয়া শেষে), <b>desto</b> + তুলনা + ক্রিয়া: Je mehr ich übe, desto besser <b>spreche</b> ich. আরও: <b>zwar … aber</b>, <b>sowohl … als auch</b>।", "d": [["Lohnt sich das tägliche Üben?", "প্রতিদিন চর্চা করে কি লাভ হয়?"], ["Ja, je mehr man übt, desto sicherer wird man.", "হ্যাঁ, যত বেশি চর্চা, তত আত্মবিশ্বাস।"]], "w": [["je … desto", "ইয়ে ডেস্টো", "যত … তত"], ["zwar … aber", "ৎস্ভার আবা", "যদিও … কিন্তু"], ["sowohl … als auch", "জোভোল আলস আউখ", "উভয়ই"], ["der Vorteil", "ডেয়া ফোরটাইল", "সুবিধা"], ["der Nachteil", "ডেয়া নাখটাইল", "অসুবিধা"], ["die Meinung vertreten", "ডি মাইনুং ফেয়াট্রেটেন", "মত পোষণ করা"]], "q": [["Je früher, ___ besser.", "desto", "als", "wie"], ["Das ist zwar teuer, ___ gut.", "aber", "oder", "denn"], ["'der Nachteil' মানে কী?", "অসুবিধা", "সুবিধা", "কারণ"]]},
+{"id": "b2-nvv", "lv": "B2", "t": "আনুষ্ঠানিক বাক্যাংশ", "g": "লেখায় ও অফিসে বিশেষ্য + ক্রিয়া জোড়া চলে: eine Entscheidung <b>treffen</b>, zur Verfügung <b>stehen</b>।", "d": [["Wann treffen Sie eine Entscheidung?", "আপনি কখন সিদ্ধান্ত নেবেন?"], ["Wir geben Ihnen bald Bescheid.", "আমরা শিগগিরই জানাব।"]], "w": [["eine Entscheidung treffen", "আইনে এন্টশাইডুং ট্রেফেন", "সিদ্ধান্ত নেওয়া"], ["Bescheid geben", "বেশাইট গেবেন", "জানানো"], ["in Frage kommen", "ইন ফ্রাগে কমেন", "বিবেচনাযোগ্য হওয়া"], ["Rücksicht nehmen", "র্যুকজিশট নেমেন", "খেয়াল রাখা"], ["zur Verfügung stehen", "ৎসুয়া ফেয়াফ্যুগুং শ্টেহেন", "প্রস্তুত / উপলব্ধ থাকা"], ["Kritik üben", "ক্রিটীক ইউবেন", "সমালোচনা করা"]], "q": [["Wir müssen eine Entscheidung ___.", "treffen", "machen lassen", "geben"], ["Ich stehe Ihnen zur ___.", "Verfügung", "Frage", "Kritik"], ["'Bescheid geben' মানে কী?", "জানানো", "লুকানো", "প্রশ্ন করা"]]},
+{"id": "b2-indirekt", "lv": "B2", "t": "অন্যের কথা বলা (Konjunktiv I)", "g": "সংবাদ ও রিপোর্টে: er <b>sei</b>, sie <b>habe</b>, er <b>komme</b>। নিজের মত নয়, অন্যের বক্তব্য বোঝায়।", "d": [["Was hat der Sprecher gesagt?", "মুখপাত্র কী বলেছেন?"], ["Er sagte, die Firma habe neue Pläne.", "তিনি বলেছেন, কোম্পানির নতুন পরিকল্পনা আছে।"]], "w": [["der Sprecher", "ডেয়া শ্প্রেশা", "মুখপাত্র"], ["behaupten", "বেহাউপটেন", "দাবি করা"], ["berichten", "বেরিশটেন", "প্রতিবেদন করা"], ["die Quelle", "ডি কভেলে", "সূত্র"], ["angeblich", "আনগেপলিশ", "কথিত"], ["bestätigen", "বেশ্টেটিগেন", "নিশ্চিত করা"]], "q": [["Er sagt, er ___ krank.", "sei", "seid", "seien"], ["Sie sagt, sie ___ keine Zeit.", "habe", "haben", "habest"], ["'angeblich' মানে কী?", "কথিত", "নিশ্চিত", "গোপন"]]},
+{"id": "b2-nominal", "lv": "B2", "t": "বিশেষ্য-ভিত্তিক বাক্য", "g": "আনুষ্ঠানিক লেখায় বাক্যকে বিশেষ্যে ছোট করা হয়: weil es regnet → <b>wegen des Regens</b>; obwohl → <b>trotz</b>।", "d": [["Warum wurde das Spiel abgesagt?", "খেলাটি বাতিল হলো কেন?"], ["Wegen des starken Regens.", "প্রবল বৃষ্টির কারণে।"]], "w": [["wegen", "ভেগেন", "কারণে"], ["trotz", "ট্রৎস", "সত্ত্বেও"], ["während", "ভেরেন্ট", "চলাকালে"], ["aufgrund", "আউফগ্রুন্ট", "ভিত্তিতে / কারণে"], ["die Entwicklung", "ডি এন্টভিকলুং", "উন্নয়ন"], ["die Maßnahme", "ডি মাসনামে", "পদক্ষেপ"]], "q": [["___ des Regens bleiben wir hier.", "Wegen", "Weil", "Obwohl"], ["___ der Kälte geht er joggen.", "Trotz", "Obwohl", "Weil"], ["'die Maßnahme' মানে কী?", "পদক্ষেপ", "ফলাফল", "পরিমাণ"]]},
+{"id": "a2-kauf", "lv": "A2", "t": "কেনাকাটা ও ফেরত দেওয়া", "g": "কাপড়ের মাপ জানতে <b>Haben Sie das in Größe …?</b> কোনটি তা জানতে <b>welch-</b>, দেখাতে <b>dies-</b>: <b>Welchen</b> Pullover? <b>Diesen</b>.", "d": [["Kann ich die Jacke umtauschen?", "আমি কি জ্যাকেটটি বদলাতে পারি?"], ["Ja, wenn Sie den Kassenbon haben.", "হ্যাঁ, যদি রসিদ থাকে।"]], "w": [["die Größe", "ডি গ্রোসে", "মাপ"], ["anprobieren", "আনপ্রোবীরেন", "পরে দেখা"], ["umtauschen", "উমটাউশেন", "বদলানো"], ["der Kassenbon", "ডেয়া কাসেনবং", "রসিদ"], ["das Angebot", "ডাস আনগেবোট", "বিশেষ ছাড়"], ["bar", "বার", "নগদ"]], "q": [["___ Jacke gefällt dir? Diese.", "Welche", "Welcher", "Welches"], ["Ich möchte die Hose ___.", "anprobieren", "probiere an", "anprobiert"], ["'bar bezahlen' মানে কী?", "নগদে দেওয়া", "কার্ডে দেওয়া", "বাকিতে নেওয়া"]]},
+{"id": "a2-wohnen", "lv": "A2", "t": "বাসা ভাড়া", "g": "কোথায় রাখছেন (wohin) হলে <b>Akkusativ</b>: in <b>die</b> Küche। কোথায় আছে (wo) হলে <b>Dativ</b>: in <b>der</b> Küche।", "d": [["Ist die Wohnung noch frei?", "বাসাটি কি এখনও খালি আছে?"], ["Ja. Sie können sie am Samstag besichtigen.", "হ্যাঁ। শনিবার দেখতে পারেন।"]], "w": [["die Miete", "ডি মীটে", "ভাড়া"], ["die Kaution", "ডি কাউৎসিওন", "জামানত"], ["die Nebenkosten", "ডি নেবেনকস্টেন", "আনুষঙ্গিক খরচ"], ["der Vermieter", "ডেয়া ফেয়ামীটা", "বাড়িওয়ালা"], ["besichtigen", "বেজিশটিগেন", "ঘুরে দেখা"], ["umziehen", "উমৎসীয়েন", "বাসা বদলানো"]], "q": [["Ich stelle den Tisch in ___ Küche.", "die", "der", "den"], ["Der Tisch steht in ___ Küche.", "der", "die", "das"], ["'die Kaution' মানে কী?", "জামানত", "ভাড়া", "চুক্তি"]]},
+{"id": "a2-arzt", "lv": "A2", "t": "ডাক্তারের কাছে", "g": "পরামর্শে <b>sollen</b>: Du <b>sollst</b> viel trinken। শরীরের অংশে <b>tut/tun weh</b>: Meine Augen <b>tun</b> weh।", "d": [["Seit wann haben Sie die Schmerzen?", "কবে থেকে ব্যথা?"], ["Seit drei Tagen. Mein Hals tut weh.", "তিন দিন ধরে। আমার গলা ব্যথা।"]], "w": [["der Hals", "ডেয়া হাল্স", "গলা"], ["der Rücken", "ডেয়া র্যুকেন", "পিঠ"], ["der Husten", "ডেয়া হুস্টেন", "কাশি"], ["das Rezept", "ডাস রেৎসেপ্ট", "প্রেসক্রিপশন"], ["die Apotheke", "ডি আপোটেকে", "ওষুধের দোকান"], ["die Versicherung", "ডি ফেয়াজিশেরুং", "বিমা"]], "q": [["Meine Füße ___ weh.", "tun", "tut", "ist"], ["Der Arzt sagt, ich ___ im Bett bleiben.", "soll", "sollst", "sollen"], ["'das Rezept' ডাক্তারের কাছে কী বোঝায়?", "প্রেসক্রিপশন", "রসিদ", "বিমা"]]},
+{"id": "a2-verkehr", "lv": "A2", "t": "যাতায়াত", "g": "যানবাহনে <b>mit + Dativ</b>: mit <b>dem</b> Bus, mit <b>der</b> Bahn। পায়ে হেঁটে: <b>zu Fuß</b>।", "d": [["Wann fährt der nächste Zug nach Köln?", "কোলনের পরের ট্রেন কখন?"], ["Um 14 Uhr. Sie müssen einmal umsteigen.", "দুপুর ২টায়। একবার ট্রেন বদলাতে হবে।"]], "w": [["die Fahrkarte", "ডি ফারকার্টে", "টিকিট"], ["umsteigen", "উমশ্টাইগেন", "যান বদলানো"], ["abfahren", "আপফারেন", "ছেড়ে যাওয়া"], ["ankommen", "আনকমেন", "পৌঁছানো"], ["die Verspätung", "ডি ফেয়াশ্পেটুং", "দেরি"], ["die Haltestelle", "ডি হাল্টেশ্টেলে", "স্টপেজ"]], "q": [["Ich fahre mit ___ Bus.", "dem", "der", "den"], ["Der Zug ___ um acht Uhr an.", "kommt", "ankommt", "kommen"], ["'die Verspätung' মানে কী?", "দেরি", "টিকিট", "প্ল্যাটফর্ম"]]},
+{"id": "a2-arbeit", "lv": "A2", "t": "চাকরি ও অফিস", "g": "ভদ্র অনুরোধ: <b>Könnten Sie …?</b> ইচ্ছা: <b>Ich würde gern …</b>। সময়কাল: <b>von … bis …</b>।", "d": [["Ich würde gern nächste Woche Urlaub nehmen.", "আমি পরের সপ্তাহে ছুটি নিতে চাই।"], ["Von wann bis wann?", "কবে থেকে কবে?"]], "w": [["der Chef", "ডেয়া শেফ", "বস"], ["die Besprechung", "ডি বেশ্প্রেশুং", "মিটিং"], ["der Feierabend", "ডেয়া ফায়াআবেন্ট", "অফিস ছুটির সময়"], ["die Teilzeit", "ডি টাইলৎসাইট", "খণ্ডকালীন"], ["verdienen", "ফেয়াডীনেন", "আয় করা"], ["sich bewerben", "জিশ বেভেয়াবেন", "আবেদন করা"]], "q": [["Ich ___ gern ein Praktikum machen.", "würde", "werde", "wurde"], ["___ Sie mir bitte helfen?", "Könnten", "Könnte", "Kannst"], ["'Feierabend' মানে কী?", "অফিস শেষ", "ছুটির দিন", "উৎসব"]]},
+{"id": "a2-prät", "lv": "A2", "t": "অতীত: war, hatte ও modal", "g": "sein, haben ও modal-এ অতীতে সাধারণত <b>Präteritum</b>: ich <b>war</b>, ich <b>hatte</b>, ich <b>konnte</b>, ich <b>musste</b>, ich <b>wollte</b>।", "d": [["Wo warst du gestern?", "গতকাল কোথায় ছিলে?"], ["Ich war zu Hause, weil ich arbeiten musste.", "বাসায় ছিলাম, কারণ কাজ করতে হয়েছিল।"]], "w": [["war", "ভার", "ছিলাম"], ["hatte", "হাটে", "ছিল (আমার)"], ["konnte", "কনটে", "পেরেছিলাম"], ["musste", "মুস্টে", "করতে হয়েছিল"], ["wollte", "ভল্টে", "চেয়েছিলাম"], ["früher", "ফ্রুয়া", "আগে"]], "q": [["Gestern ___ ich krank.", "war", "bin", "hatte"], ["Wir ___ keine Zeit.", "hatten", "waren", "hattet"], ["Er ___ nicht kommen.", "konnte", "konntest", "könnt"]]},
+{"id": "a2-präp", "lv": "A2", "t": "preposition সহ ক্রিয়া", "g": "অনেক ক্রিয়ার সাথে নির্দিষ্ট preposition থাকে: <b>warten auf</b>, <b>denken an</b> (Akk.), <b>sprechen mit</b>, <b>träumen von</b> (Dat.)।", "d": [["Worauf wartest du?", "তুমি কিসের অপেক্ষা করছ?"], ["Ich warte auf den Bus.", "আমি বাসের অপেক্ষা করছি।"]], "w": [["warten auf", "ভার্টেন আউফ", "অপেক্ষা করা"], ["denken an", "ডেংকেন আন", "কারো কথা ভাবা"], ["träumen von", "ট্রয়মেন ফন", "স্বপ্ন দেখা"], ["sich interessieren für", "জিশ ইন্টেরেসীরেন ফ্যুয়া", "আগ্রহী হওয়া"], ["sprechen mit", "শ্প্রেশেন মিট", "কারো সাথে কথা বলা"], ["Angst haben vor", "আংস্ট হাবেন ফোয়া", "ভয় পাওয়া"]], "q": [["Ich denke ___ meine Familie.", "an", "auf", "von"], ["Er interessiert sich ___ Technik.", "für", "an", "mit"], ["Sie träumt ___ einer Reise.", "von", "auf", "für"]]},
+{"id": "a2-brief", "lv": "A2", "t": "চিঠি ও ইমেইল লেখা", "g": "বন্ধুকে: <b>Liebe/Lieber …</b> এবং <b>Viele Grüße</b>। আনুষ্ঠানিক: <b>Sehr geehrte Frau / Sehr geehrter Herr …</b> এবং <b>Mit freundlichen Grüßen</b>।", "d": [["Sehr geehrter Herr Weber, ich kann leider nicht zum Termin kommen.", "শ্রদ্ধেয় হের ভেবার, দুঃখিত, আমি অ্যাপয়েন্টমেন্টে আসতে পারব না।"], ["Können wir den Termin verschieben?", "আমরা কি সময়টা পেছাতে পারি?"]], "w": [["die Einladung", "ডি আইনলাডুং", "আমন্ত্রণ"], ["verschieben", "ফেয়াশীবেন", "পেছানো"], ["die Antwort", "ডি আন্টভোর্ট", "উত্তর"], ["der Betreff", "ডেয়া বেট্রেফ", "বিষয়"], ["sich entschuldigen", "জিশ এন্টশুল্ডিগেন", "ক্ষমা চাওয়া"], ["Bescheid sagen", "বেশাইট জাগেন", "জানানো"]], "q": [["আনুষ্ঠানিক শুরু কোনটি?", "Sehr geehrte Frau Weber,", "Hallo du,", "Na, wie geht's?"], ["___ Ahmed, (বন্ধুকে)", "Lieber", "Liebe", "Liebes"], ["'verschieben' মানে কী?", "পেছানো", "বাতিল করা", "নিশ্চিত করা"]]}
+];
+
+// লেসনের সাথে KKS চ্যানেলের ভিডিও: [শিরোনাম, ভিডিও আইডি]
+const V = {
+"a1-1":[["Basic Lesson 01: das Alphabet","fVkbebXzuAs"],["Netzwerk neu বই কীভাবে পড়বেন","nk2WQsTt0YY"]],
+"a1-2":[["A1 Grammar 04: Pronouns & Verb Conjugation","nVihzPo2hqo"]],
+"a1-4":[["Basic Lesson 08: 50 Useful Nouns","DhnRmPQpwik"]],
+"a2-1":[["Netzwerk neu A2, Kapitel 1: Grammatik","xt4y4kHdHo4"]]
+};
+
+const app = document.getElementById("app");
+const load = (k,d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch(e) { return d; } };
+const save = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} };
+let done = load("shobdo-done", []), box = load("shobdo-box", {});
+
+// পুরনো লেসনে বাড়তি প্রশ্ন
+const more = {
+"a1-1":[["'Guten Abend' কখন বলবেন?","সন্ধ্যায়","সকালে","দুপুরে"]],
+"a1-2":[["Wie ___ du?","heißt","heiße","heißen"]],
+"a1-3":[["'fünf' কত?","৫","৪","১৫"]],
+"a1-4":[["'die Eltern' মানে কী?","বাবা-মা","ভাইবোন","সন্তান"]],
+"a1-5":[["'der Reis' মানে কী?","ভাত","রুটি","পানি"]],
+"a1-6":[["'Sonntag' কোন দিন?","রবিবার","সোমবার","শনিবার"]]
+};
+L.forEach(x => { if (more[x.id]) x.q.push(...more[x.id]); });
+const ORDER = ["a1-abc","a1-1","a1-2","a1-sein","a1-frage","a1-3","a1-4","a1-fall","a1-neg","a1-5","a1-6","a1-modal","a1-trenn","a1-poss","a1-shop","a1-body","a1-job","a2-1","a2-weil","a2-vergleich","a2-dativ","a2-reflex","a2-wenn","a2-kauf","a2-wohnen","a2-arzt","a2-verkehr","a2-arbeit","a2-prät","a2-präp","a2-brief","b1-1","b1-rel","b1-passiv","b1-umzu","b1-obwohl","b1-job","b2-1","b2-passivmodal","b2-konnektor","b2-nvv","b2-indirekt","b2-nominal"];
+L.sort((a,b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+
+// পড়া: [লেখা, প্রশ্ন, সঠিক, ভুল, ভুল]
+const READ = [
+["Hallo, ich bin Mitu. Ich komme aus Chattogram und bin 22 Jahre alt. Ich studiere und lerne am Abend Deutsch.","Wann lernt Mitu Deutsch?","am Abend","am Morgen","am Sonntag"],
+["Herr Rahman ist Koch. Er steht um sechs Uhr auf und arbeitet bis drei Uhr. Am Freitag arbeitet er nicht.","Wann hat Herr Rahman frei?","am Freitag","am Montag","um sechs Uhr"],
+["Liebe Sara, ich bin krank und habe Fieber. Ich kann heute nicht kommen. Viele Grüße, Nabil","Warum kommt Nabil nicht?","Er ist krank.","Er muss arbeiten.","Er hat keine Zeit."],
+["Die Wohnung hat zwei Zimmer, eine Küche und ein Bad. Sie kostet 500 Euro im Monat.","Wie viele Zimmer hat die Wohnung?","zwei","drei","fünf"]
+];
+// লেখা: [কাজ, নমুনা উত্তর]
+const WRITE = [
+["নিজের পরিচয় দিন: নাম, দেশ, শহর, বয়স।","Ich heiße Rafi. Ich komme aus Bangladesch und wohne in Dhaka. Ich bin 24 Jahre alt."],
+["আপনার পরিবার নিয়ে ৩টি বাক্য লিখুন।","Meine Familie ist klein. Ich habe einen Bruder. Meine Mutter ist Lehrerin."],
+["বন্ধুকে লিখুন যে আজ আসতে পারবেন না, কারণসহ।","Hallo Sara, ich kann heute leider nicht kommen. Ich muss arbeiten. Viele Grüße, Nabil"],
+["আপনার একটি সাধারণ দিন বর্ণনা করুন।","Ich stehe um sieben Uhr auf. Dann trinke ich Tee. Am Abend lerne ich Deutsch."]
+];
+
+let level=(L.find(x=>!done.includes(x.id))||L[0]).lv, view="home", lesson=null, tab="learn", card=0, flipped=false, quiz=[], score=0, answered=0, speakList=[];
+
+// উচ্চারণ: ১) audio/ ফোল্ডারে নিজেদের রেকর্ডিং ২) Wikimedia Commons-এ মানুষের রেকর্ডিং ৩) না পেলে ডিভাইসের কণ্ঠ
+const slug = t => t.toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+function sources(text){
+  const list=[{url:`audio/${slug(text)}.mp3`,label:"🎙 নিজস্ব রেকর্ডিং"}];
+  const word=text.replace(/[.!?,]/g,"").trim().replace(/^(der|die|das|sich) /,"");
+  if (word && word.split(" ").length<=2 && !word.includes("…"))
+    list.push({url:`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent("De-"+word.replace(/ /g,"_")+".ogg")}`,label:"🎙 মানুষের রেকর্ডিং (Wikimedia)"});
+  return list;
+}
+let player=null, turn=0;
+function note(msg){ const n=document.getElementById("note"); if(n) n.textContent=msg; }
+function speak(text){
+  const mine=++turn, list=sources(text);
+  if (player) player.pause();
+  window.speechSynthesis?.cancel();
+  const tryAt = i => {
+    if (mine!==turn) return;
+    if (i>=list.length) return robot(text);
+    const a=new Audio(list[i].url); player=a;
+    a.play().then(()=>{ if(mine===turn) note(list[i].label); }).catch(()=>tryAt(i+1));
+  };
+  tryAt(0);
+}
+function robot(text){
+  if (!("speechSynthesis" in window)) return note("এই শব্দের অডিও পাওয়া যায়নি।");
+  const voices=speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith("de"));
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang="de-DE"; u.rate=0.85;
+  u.voice=voices.find(v=>/natural|neural|premium|enhanced|google/i.test(v.name))||voices[0]||null;
+  speechSynthesis.speak(u);
+  note("🤖 মানুষের রেকর্ডিং পাওয়া যায়নি, যান্ত্রিক কণ্ঠ বাজছে");
+}
+const esc = t => String(t).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+const sayBtn = (t,label="🔊") => `<button data-say="${esc(t.replace(/…/g,""))}" aria-label="শুনুন">${label}</button>`;
+const shuffle = a => { const b=[...a]; for (let i=b.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; } return b; };
+const A1 = () => L.filter(x => x.lv==="A1");
+const item = (q,right,wrong,extra="") => ({q,right,opts:shuffle([right,...wrong]),extra});
+
+// শোনা: জার্মান শব্দ শুনে বাংলা অর্থ বাছাই
+function listening(words, n) {
+  const all = L.flatMap(x => x.w);
+  return shuffle(words).slice(0,n).map(([de,,bn]) =>
+    item("শুনুন, তারপর অর্থ বাছুন", bn, shuffle(all.map(w=>w[2]).filter(m=>m!==bn)).slice(0,2), sayBtn(de,"🔊 শুনুন")));
+}
+const fromQ = ([q,right,...wrong]) => item(q,right,wrong);
+const fromRead = ([text,q,right,...wrong]) => item(q,right,wrong,`<p class="de" lang="de">${text}</p>`);
+
+function start(v) {
+  view=v; score=0; answered=0; stopTimer();
+  if (MIN[v]) startTimer(MIN[v]);
+  if (v==="lesen") examQuiz(LESEN);
+  if (v==="hoeren") examQuiz(HOEREN);
+  if (v==="listen") quiz = listening(A1().flatMap(x=>x.w), 10);
+  if (v==="read") quiz = READ.map(fromRead);
+  if (v==="mock") quiz = [...shuffle(A1().flatMap(x=>x.q)).slice(0,12).map(fromQ), ...listening(A1().flatMap(x=>x.w),5), ...shuffle(READ).slice(0,3).map(fromRead)];
+  if (v==="a2test") { const a2=L.filter(x=>x.lv==="A2"); quiz=[...shuffle(a2.flatMap(x=>x.q)).slice(0,15).map(fromQ), ...listening(a2.flatMap(x=>x.w),5)]; }
+  if (v==="speak") speakList = shuffle(L.filter(x=>x.lv===level).flatMap(x=>x.d)).slice(0,6);
+  if (v==="review") { card=0; flipped=false; }
+}
+
+const quizHtml = () => quiz.map((z,i) => `<div class="card" data-q="${i}"><h3>${i+1}. ${z.q}</h3>${z.extra}${z.opts.map(o =>
+  `<button class="opt" data-ans="${o===z.right?1:0}">${o}</button>`).join("")}</div>`).join("") + `<p id="result" role="status"></p>`;
+
+// রিভিশন (spaced repetition): পারলে ১, ৩, ৭, ১৬, ৩৫ দিন পরে আবার আসবে
+const DAYS=[1,3,7,16,35], DAY=86400000;
+const allWords = () => [...L.filter(x => done.includes(x.id)).flatMap(x => x.w), ...load("shobdo-mine", []).map(([de,bn]) => [de,"",bn])];
+const dueWords = () => allWords().filter(w => !box[w[0]] || box[w[0]].due <= Date.now());
+
+// এক স্ক্রিনে একটি কাজ
+let steps=[], at=0, solved=false;
+const STORY={A1:"রাফি ঢাকার ছেলে। সে জার্মানি যাওয়ার প্রস্তুতি নিচ্ছে।",A2:"রাফি এখন জার্মানিতে। শুরু হলো নতুন জীবন।",B1:"রাফি পড়ছে আর কাজ খুঁজছে।",B2:"রাফি অফিসে কাজ করছে, এখন দরকার পরিণত জার্মান।"};
+function openLesson(id){
+  lesson=L.find(x=>x.id===id); view="lesson"; solved=false;
+  const x=lesson, all=x.w.map(v=>v[2]);
+  steps=[{k:"intro"}];
+  for(let i=0;i<x.w.length;i+=3){
+    const part=x.w.slice(i,i+3);
+    part.forEach(v=>steps.push({k:"word",v}));
+    const [de,,bn]=shuffle(part)[0];
+    steps.push({k:"q",z:item(`<span lang="de">${de}</span> মানে কী?`,bn,shuffle(all.filter(m=>m!==bn)).slice(0,2),sayBtn(de,"🔊 শুনুন"))});
+  }
+  x.d.forEach(v=>steps.push({k:"line",v}));
+  steps.push({k:"grammar"});
+  x.q.forEach(q=>steps.push({k:"q",z:fromQ(q)}));
+  steps.push({k:"end"});
+  const pos=load("shobdo-pos",null);
+  at = pos && pos.id===id && pos.at<steps.length-1 ? pos.at : 0;
+}
+// লেভেলের সব লেসন শেষ হলে তবেই টেস্ট দেখা যাবে
+const levelDone = lv => L.filter(x=>x.lv===lv).every(x=>done.includes(x.id));
+const nextLesson = () => L.find(x=>!done.includes(x.id));
+function stepHtml(){
+  const x=lesson, s=steps[at];
+  const next=(label="পরেরটি →")=>`<button class="big" data-step>${label}</button>`;
+  let body="";
+  if(s.k==="intro"){
+    body=`<div class="card flash"><p>${STORY[x.lv]}</p><div class="de">${x.t}</div></div>`+
+      (V[x.id]?`<div class="card"><h3>চাইলে আগে ভিডিও দেখুন</h3>${V[x.id].map(([t,id])=>`<div class="row"><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">▶ ${t}</a></div>`).join("")}<div class="mute">Learn German with KKS</div></div>`:"")+next("শুরু করুন →");
+  } else if(s.k==="word"){
+    const [de,p,bn]=s.v;
+    body=`<div class="card flash"><div class="mute">নতুন শব্দ</div><div class="de" lang="de">${de}</div><p>${p}<br><b>${bn}</b></p>${sayBtn(de,"🔊 শুনে জোরে বলুন")}</div>`+next();
+  } else if(s.k==="line"){
+    const [de,bn]=s.v;
+    body=`<div class="card flash"><div class="mute">কথোপকথন</div><div class="de" lang="de">${de}</div><p>${bn}</p>${sayBtn(de,"🔊 শুনে জোরে বলুন")}</div>`+next();
+  } else if(s.k==="grammar"){
+    body=`<div class="card"><h3>এবার ছোট্ট নিয়ম</h3><div>${x.g}</div></div>`+next("বুঝেছি →");
+  } else if(s.k==="q"){
+    body=`<div class="card" data-q="s"><h3>${s.z.q}</h3>${s.z.extra}${s.z.opts.map(o=>`<button class="opt" data-pick="${o===s.z.right?1:0}">${o}</button>`).join("")}<p id="result" role="status"></p></div><div id="go"></div>`;
+  } else {
+    const i=L.indexOf(x), n=L[i+1];
+    body=`<div class="card flash"><div class="de">🎉 শেষ!</div><p>আপনি "${x.t}" শিখে ফেলেছেন।</p></div>`+(n?`<button class="big" data-open="${n.id}">পরের লেসন: ${n.t} →</button>`:"<p>সব লেসন শেষ। অভিনন্দন!</p>");
+  }
+  return `<button data-home>✕ বন্ধ করুন</button><div class="bar"><i style="width:${at/(steps.length-1)*100}%"></i></div>`+body;
+}
+
+// ===== B2 পরীক্ষা অনুশীলন (নিজস্ব লেখা, অফিসিয়াল Goethe প্রশ্ন নয়) =====
+// প্রশ্ন: [প্রশ্ন, সঠিক, ভুল, ভুল]
+const LESEN=[
+{t:"Homeoffice: Fluch oder Segen?",x:"Seit einigen Jahren arbeiten viele Angestellte zumindest teilweise von zu Hause. Befürworter betonen, dass der Weg zur Arbeit wegfällt und man Beruf und Familie besser verbinden kann. Kritiker weisen jedoch darauf hin, dass die Grenze zwischen Arbeit und Freizeit verschwimmt. Wer am Küchentisch arbeitet, beantwortet oft auch spät abends noch E-Mails. Außerdem berichten neue Mitarbeiter, dass sie ihre Kollegen kaum kennenlernen. Viele Firmen setzen deshalb auf ein gemischtes Modell mit festen Bürotagen.",
+q:[["Was nennen Befürworter als Vorteil?","Man spart den Arbeitsweg.","Man verdient mehr Geld.","Man hat weniger Aufgaben."],["Welches Problem haben neue Mitarbeiter?","Sie lernen die Kollegen schwer kennen.","Sie finden keinen Küchentisch.","Sie bekommen keine E-Mails."],["Wie reagieren viele Firmen?","Sie kombinieren Büro und Homeoffice.","Sie verbieten das Homeoffice.","Sie schließen ihre Büros."]]},
+{t:"Forum: Sollten Innenstädte autofrei sein?",x:"Jonas schreibt: Ich wohne im Zentrum und wäre froh über weniger Lärm. Mira schreibt: Für meinen kleinen Laden wäre ein Verbot riskant, weil viele Kunden mit dem Auto kommen. Tarek schreibt: Die Idee ist gut, aber erst müssen Busse und Bahnen häufiger fahren. Lena schreibt: In Städten, die das ausprobiert haben, die ich kenne, sitzen heute mehr Menschen in den Cafés.",
+q:[["Wer stellt eine Bedingung?","Tarek","Jonas","Lena"],["Wer hat wirtschaftliche Sorgen?","Mira","Tarek","Jonas"],["Wer argumentiert mit Beobachtungen aus anderen Städten?","Lena","Mira","Jonas"]]},
+{t:"Hausordnung der Bibliothek",x:"Die Gruppenräume können höchstens zwei Stunden pro Tag reserviert werden. Wer eine Reservierung nicht innerhalb von 15 Minuten nutzt, verliert den Anspruch auf den Raum. Getränke in verschließbaren Flaschen sind erlaubt, Speisen dagegen nicht. Telefonieren ist ausschließlich im Eingangsbereich gestattet.",
+q:[["Wie lange darf man einen Gruppenraum pro Tag reservieren?","maximal zwei Stunden","den ganzen Tag","15 Minuten"],["Was ist erlaubt?","Wasser in einer verschlossenen Flasche","ein belegtes Brot","Telefonieren im Lesesaal"]]}
+];
+const HOEREN=[
+{t:"Radiobeitrag: Weiterbildung",x:"Guten Morgen. Immer mehr Berufstätige bilden sich neben der Arbeit weiter. Besonders beliebt sind Onlinekurse, weil man sie zeitlich flexibel nutzen kann. Allerdings bricht ein großer Teil der Teilnehmer den Kurs vorzeitig ab. Fachleute empfehlen deshalb, feste Lernzeiten in den Kalender einzutragen.",
+q:[["Warum sind Onlinekurse beliebt?","wegen der flexiblen Zeiten","weil sie kostenlos sind","weil sie kurz sind"],["Was empfehlen Fachleute?","feste Lernzeiten planen","den Beruf wechseln","nur am Wochenende lernen"]]},
+{t:"Durchsage am Bahnhof",x:"Achtung an Gleis sieben. Der Zug nach Hamburg fährt heute wegen einer Störung von Gleis zwölf ab. Die Abfahrt verspätet sich um etwa zwanzig Minuten. Reisende nach Bremen steigen bitte in Hannover um.",
+q:[["Von welchem Gleis fährt der Zug?","zwölf","sieben","zwanzig"],["Wo müssen Reisende nach Bremen umsteigen?","in Hannover","in Hamburg","an Gleis sieben"]]},
+{t:"Gespräch im Büro",x:"Frau Kaya, könnten Sie die Präsentation schon bis Mittwoch fertig machen? Der Kunde kommt früher als geplant. Mittwoch wird knapp, weil mir die aktuellen Zahlen noch fehlen. Wenn ich sie bis morgen bekomme, schaffe ich es. Gut, ich spreche sofort mit der Buchhaltung.",
+q:[["Warum soll die Präsentation früher fertig sein?","Der Kunde kommt früher.","Frau Kaya hat Urlaub.","Die Zahlen sind falsch."],["Was braucht Frau Kaya?","die aktuellen Zahlen","einen neuen Computer","mehr Kollegen"]]}
+];
+const SCHREIBEN=[
+{t:"Teil 1: Forumsbeitrag (mindestens 150 Wörter)",min:150,a:"In einem Forum wird diskutiert: „Sollte man Smartphones an Schulen verbieten?“ Äußern Sie Ihre Meinung, nennen Sie Gründe und Alternativen, und beschreiben Sie Vorteile.",
+h:["Ich finde dieses Thema besonders wichtig, weil …","Meiner Meinung nach …","Einerseits …, andererseits …","Ein großer Vorteil ist, dass …","Eine Alternative wäre, … zu …","Zusammenfassend lässt sich sagen, dass …"]},
+{t:"Teil 2: Formelle Nachricht (mindestens 100 Wörter)",min:100,a:"Sie können nächste Woche nicht an einer wichtigen Schulung teilnehmen. Schreiben Sie Ihrer Vorgesetzten, Frau Berger: Entschuldigen Sie sich, erklären Sie den Grund, schlagen Sie eine Lösung vor und bitten Sie um eine Rückmeldung.",
+h:["Sehr geehrte Frau Berger,","leider muss ich Ihnen mitteilen, dass …","Der Grund dafür ist, dass …","Ich bitte um Ihr Verständnis.","Ich würde vorschlagen, dass …","Ich freue mich auf Ihre Rückmeldung.","Mit freundlichen Grüßen"]}
+];
+const CHECK=["সব কটি পয়েন্ট লিখেছি","কমপক্ষে প্রয়োজনীয় শব্দসংখ্যা হয়েছে","weil / obwohl / dass বাক্যে ক্রিয়া শেষে আছে","অন্তত ৩ রকম সংযোজক ব্যবহার করেছি","বিশেষ্য বড় হাতের অক্ষরে","সম্বোধন ও শেষ অংশ ঠিক আছে"];
+const SPRECHEN={topics:["Öffentliche Verkehrsmittel","Lebenslanges Lernen","Gesunde Ernährung im Berufsalltag","Soziale Medien","Ehrenamtliche Arbeit","Reisen und Umwelt"],
+phr:[["ভূমিকা","Ich möchte über das Thema … sprechen."],["গঠন","Zuerst …, danach … und zum Schluss …"],["উদাহরণ","In meinem Heimatland Bangladesch ist es so, dass …"],["সুবিধা-অসুবিধা","Ein Vorteil ist …, ein Nachteil hingegen …"],["একমত","Da stimme ich Ihnen völlig zu."],["ভিন্নমত","Das sehe ich etwas anders, denn …"],["আবার বলতে অনুরোধ","Könnten Sie das bitte noch einmal erklären?"],["সমাধান","Wie wäre es, wenn wir …?"]]};
+const PLAN=[["সোমবার","Lesen: একটি সেট + ৫টি নতুন শব্দ"],["মঙ্গলবার","Hören: Easy German একটি ভিডিও, subtitle ছাড়া আবার"],["বুধবার","ব্যাকরণ লেসন + রিভিশন"],["বৃহস্পতিবার","Schreiben: একটি লেখা, শিক্ষককে দেখান"],["শুক্রবার","Sprechen: একটি টপিক রেকর্ড করুন"],["শনিবার","সময় ধরে পুরো একটি module"],["রবিবার","ভুল প্রশ্ন আবার দেখুন, বিশ্রাম"]];
+// অনুশীলনের সময় (মিনিট): ছোট সেটের জন্য কমানো
+const MIN={lesen:15,hoeren:10,schreiben:75,sprechen:15};
+let tick=null, topic=0;
+function stopTimer(){ clearInterval(tick); tick=null; }
+function startTimer(min){
+  stopTimer(); const end=Date.now()+min*60000;
+  const show=()=>{ const left=Math.max(0,Math.round((end-Date.now())/1000)); const el=document.getElementById("timer");
+    if(el) el.textContent= left ? `⏱ ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}` : "⏱ সময় শেষ"; if(!left) stopTimer(); };
+  tick=setInterval(show,1000); setTimeout(show,0);
+}
+function readAloud(i){
+  window.speechSynthesis?.cancel(); if(player) player.pause();
+  const a=new Audio(`audio/b2-hoeren-${i+1}.mp3`); player=a;
+  a.play().then(()=>note("🎙 নিজস্ব রেকর্ডিং")).catch(()=>HOEREN[i].x.match(/[^.?!]+[.?!]/g).forEach((part,n)=>{ if(n===0) return robot(part);
+    const u=new SpeechSynthesisUtterance(part); u.lang="de-DE"; u.rate=0.9; window.speechSynthesis?.speak(u); }));
+}
+function examQuiz(set){ quiz=[]; set.forEach((s,n)=>s.q.forEach((q,i)=>{ const z=fromQ(q); if(i===0) z.extra=set===LESEN?`<h3>${s.t}</h3><p lang="de">${s.x}</p>`:`<h3>${s.t}</h3><button data-hear="${n}">▶ শুনুন</button>`; quiz.push(z); })); }
+function examHtml(){
+  const back=`<button data-go="exam">← B2 পরীক্ষা</button><p id="timer" style="position:sticky;top:0;background:var(--paper);font-weight:700;margin:8px 0"></p>`;
+  if(view==="exam") return `<button data-home>← প্রথম পাতা</button><h2>B2 পরীক্ষা অনুশীলন</h2>
+    <p class="mute">নিজস্ব অনুশীলনী, অফিসিয়াল প্রশ্ন নয়। পরীক্ষার আগে <a href="https://www.goethe.de/ins/de/en/prf/gzb2/wi9.html" target="_blank" rel="noopener">Goethe-র পাতা</a> থেকে অফিসিয়াল নিয়ম ও নমুনা দেখুন।</p>
+    <div class="list">${[["lesen","📖 Lesen (পড়া)"],["hoeren","👂 Hören (শোনা)"],["schreiben","✍️ Schreiben (লেখা)"],["sprechen","🗣 Sprechen (বলা)"]].map(([k,n])=>`<button data-go="${k}"><span>${n}</span><span>${MIN[k]} মিনিট</span></button>`).join("")}</div>
+    <div class="card"><h3>সাপ্তাহিক রুটিন</h3>${PLAN.map(([d,t])=>`<div class="row"><b>${d}</b><span>${t}</span></div>`).join("")}</div>`;
+  if(view==="lesen") return back+`<h2>Lesen</h2>`+quizHtml();
+  if(view==="hoeren") return back+`<h2>Hören</h2><p class="mute">প্রথমে প্রশ্ন পড়ুন, তারপর শুনুন। রেকর্ডিং না থাকলে যান্ত্রিক কণ্ঠ বাজবে, তাই আসল শোনার চর্চা Easy German দিয়ে করুন।</p>`+quizHtml()+
+    `<details class="card"><summary>শেষ করার পর লেখাটি দেখুন</summary>${HOEREN.map(h=>`<h3>${h.t}</h3><p lang="de">${h.x}</p>`).join("")}</details>`;
+  if(view==="schreiben"){ const saved=load("shobdo-b2write",{});
+    return back+`<h2>Schreiben</h2>`+SCHREIBEN.map((w,i)=>`<div class="card"><h3>${w.t}</h3><p lang="de">${w.a}</p>
+      <textarea id="b${i}" data-b2="${i}" rows="12" style="width:100%;font:inherit" lang="de">${esc(saved[i]||"")}</textarea>
+      <div class="mute" id="count${i}">${(saved[i]||"").trim().split(/\s+/).filter(Boolean).length} / ${w.min} শব্দ</div>
+      <details><summary>সহায়ক বাক্য</summary>${w.h.map(t=>`<div class="row" lang="de">${t}</div>`).join("")}</details></div>`).join("")+
+      `<div class="card"><h3>জমা দেওয়ার আগে মিলিয়ে নিন</h3>${CHECK.map((c,i)=>`<label style="display:block"><input type="checkbox" id="c${i}"> ${c}</label>`).join("")}</div>`; }
+  return back+`<h2>Sprechen</h2><div class="card flash"><div class="mute">আপনার বিষয়</div><div class="de" lang="de">${SPRECHEN.topics[topic]}</div>
+    <p><button data-topic>অন্য বিষয়</button></p></div>
+    <div class="card"><h3>কাজ</h3><p>৪ মিনিট বিষয়টি উপস্থাপন করুন: বর্তমান অবস্থা, আপনার অভিজ্ঞতা, সুবিধা ও অসুবিধা, মতামত। তারপর সঙ্গীর সাথে প্রশ্নোত্তর করুন। ফোনে রেকর্ড করে শুনুন।</p></div>
+    <div class="card"><h3>কাজের বাক্য</h3>${SPRECHEN.phr.map(([k,t])=>`<div class="row"><div><div class="mute">${k}</div><div lang="de">${t}</div></div>${sayBtn(t)}</div>`).join("")}</div>`;
+}
+const EXAM=["exam","lesen","hoeren","schreiben","sprechen"];
+
+let navTab="learn";
+const TESTS=[["A1","mock","A1 মক টেস্ট"],["A2","a2test","A2 লেভেল টেস্ট"],["B2","exam","B2 পরীক্ষা অনুশীলন"]];
+const navHtml = () => `<div class="tabs" style="margin:0 0 14px">${[["learn","📚 লেসন"],["tests","📝 পরীক্ষা"],["book","📗 Netzwerk neu"],["hear","👂 শোনা"]].map(([k,n])=>`<button data-nav="${k}" aria-pressed="${k===navTab}">${n}</button>`).join("")}</div>`;
+const testsHtml = () => `<h2>পরীক্ষা</h2><p class="mute">কোনো লেভেলের সব লেসন শেষ করলে সেই পরীক্ষা খুলবে।</p><div class="list">${TESTS.map(([lv,v,name])=>{
+  const left=L.filter(x=>x.lv===lv && !done.includes(x.id)).length;
+  return left ? `<div class="card mute">🔒 ${name}<br>আর ${left}টি ${lv} লেসন বাকি</div>` : `<button data-go="${v}"><span>${name}</span><span>শুরু করুন →</span></button>`;
+}).join("")}</div>`;
+
+// Netzwerk neu ট্র্যাকার: বইয়ের লেখা এখানে নেই, শুধু অগ্রগতি, নিজের নোট আর ভিডিওর লিংক
+let bookLv="A1";
+const KAP={"A2-1":["Und was machst du?","xt4y4kHdHo4"],"A2-3":["Immer online?","UIQf1Z2QT-0"]};
+function bookHtml(){
+  const b=load("shobdo-book",{}), count=Array.from({length:12},(_,i)=>b[`${bookLv}-${i+1}`]?.done).filter(Boolean).length;
+  return `<h2>Netzwerk neu</h2><p class="mute">নিজের বইয়ের সাথে পড়ুন। অধ্যায়ের নাম সূচিপত্র দেখে লিখে রাখুন।</p>
+  <div class="levels">${["A1","A2","B1"].map(v=>`<button data-book="${v}" aria-pressed="${v===bookLv}">${v}</button>`).join("")}</div>
+  <p class="mute" id="kcount">${count} / 12 Kapitel শেষ</p>
+  ${bookLv==="A1"?'<div class="card"><a href="https://www.youtube.com/watch?v=nk2WQsTt0YY" target="_blank" rel="noopener">▶ বইটা কীভাবে পড়বেন (KKS)</a></div>':""}
+  ${Array.from({length:12},(_,i)=>{ const key=`${bookLv}-${i+1}`, k=KAP[key], v=b[key]||{};
+    const url=k?`https://www.youtube.com/watch?v=${k[1]}`:`https://www.youtube.com/@learngermanwithkks/search?query=${encodeURIComponent(`Netzwerk neu ${bookLv} Kapitel ${i+1}`)}`;
+    return `<div class="card"><h3>Kapitel ${i+1}${k?": "+k[0]:""}</h3>
+      <input id="n-${key}" data-note="${key}" value="${esc(v.note||"")}" placeholder="অধ্যায়ের নাম বা নিজের নোট" style="width:100%;font:inherit;padding:8px">
+      <label style="display:block;margin:8px 0"><input type="checkbox" data-kap="${key}" ${v.done?"checked":""}> পড়া শেষ</label>
+      <a href="${url}" target="_blank" rel="noopener">${k?"▶ KKS ভিডিও দেখুন":"🔎 KKS চ্যানেলে ভিডিও খুঁজুন"}</a></div>`; }).join("")}`;
+}
+function bookSave(el){
+  const d=el.dataset, key=d.note||d.kap; if(!key) return false;
+  const b=load("shobdo-book",{}); b[key]=b[key]||{};
+  if(d.note) b[key].note=el.value; else b[key].done=el.checked;
+  save("shobdo-book",b);
+  if(d.kap){ const n=document.getElementById("kcount"); if(n) n.textContent=`${Object.keys(b).filter(k=>k.startsWith(bookLv+"-")&&b[k].done).length} / 12 Kapitel শেষ`; }
+  return true;
+}
+
+// শোনা: Easy German-এর লিংক, সময়ের হিসাব আর নিজের নতুন শব্দ
+const eg = q => `https://www.youtube.com/@EasyGerman/search?query=${encodeURIComponent(q)}`;
+const EG=[["A1–A2","Super Easy German: নতুনদের জন্য, ধীর গতি",eg("Super Easy German")],
+["B1–B2","রাস্তার সাক্ষাৎকার: স্বাভাবিক গতি","https://www.youtube.com/@EasyGerman/videos"],
+["B2","Easy German podcast","https://www.easygerman.fm"]];
+const today = () => new Date().toLocaleDateString("en-CA");
+let hearLv="A1–A2";
+const STEPS=["subtitle সহ একবার দেখুন","subtitle ছাড়া আবার শুনুন","৫টি নতুন শব্দ লিখুন","১ মিনিট নিজের ভাষায় বলুন"];
+const GOAL=15;
+// লেসন অনুযায়ী Easy German ভিডিও। id থাকলে সরাসরি ভিডিও, না থাকলে চ্যানেলে খোঁজার শব্দ
+// Easy German এর playlist থেকে বাছাই করা ভিডিও (লেসন অনুযায়ী)
+const EGV={"a1-abc": [["hAkxKMlYUI4", "Alphabet & Pronunciation"]], "a1-1": [["aRlakaPVrEw", "Greetings & Farewells (slow)"]], "a1-2": [["huwi-cjPPXU", "Introduce Yourself (slow)"], ["Yaelm87PTvg", "Introduce yourself"]], "a1-sein": [["wqw336j-F3E", "Verb: sein"], ["jWDuDRHZvk8", "Verb: haben"], ["9h8p08qziG0", "Regular verbs"]], "a1-3": [["QCGdeH4hYdo", "Numbers 1-100"]], "a1-neg": [["vC_7XBaqsc4", "kein vs. nicht"]], "a1-fall": [["A3kDyxMO2xI", "Accusative"], ["IQvtG8deSe0", "Nominativ (slow)"], ["Q3eCDhwMRv8", "Plural endings"]], "a1-5": [["OFSHdj_2FQA", "Ordering in a Restaurant (slow)"], ["jUOvnHOsvXM", "Ordering Coffee"]], "a1-6": [["NsqA8_SmdVI", "Telling the Time"], ["HSqSs-gW92E", "Days of the Week"]], "a1-modal": [["6lTltCmgrCk", "Verb: können"], ["OqvuldWHr_s", "wollen, mögen, möchten"]], "a1-trenn": [["LQiHX6OY_BI", "Morning Routine (slow)"], ["hunvSsyEeBU", "Imperatives"]], "a1-poss": [["o-Zu-bUlPb4", "Possessive Pronouns"], ["kcixi0Vfg-I", "Daily Chores (slow)"]], "a1-shop": [["D91icSuPYQ4", "Supermarket (slow)"], ["bonBD3n2cy8", "What Germans Buy (interview)"]], "a1-body": [["qnLj-KV9WaQ", "Describe your body"], ["RvcmpwHG1eQ", "Weather"]], "a1-job": [["kYEBu6dG2MM", "A Day in our Office (slow)"]], "a2-1": [["0q8ceeaEI68", "Perfect Tense"]], "a2-vergleich": [["8QTb4is_fKw", "Comparative"], ["dp2HrUCylDo", "Comparatives & Superlatives"], ["SzfIlzLFmn0", "wie vs. als"]], "a2-dativ": [["vakPQicb2BQ", "Dative case"], ["YWn2kAjbhrA", "15 Dative verbs"]], "a2-reflex": [["PndEIjybgb0", "17 Reflexive Verbs"], ["ZB_rSuv5OPM", "20 Reflexive Verbs"]], "a2-wenn": [["C7Ehqfq0AeQ", "wann, wenn, als"], ["sZQT-qtiueQ", "ob vs. wenn"]], "a2-kauf": [["cQo-mL7vPR4", "Shopping Clothes (slow)"], ["kWA9iV0KBos", "Online or in store"]], "a2-wohnen": [["lX-nSnvJ-c0", "Shared apartment"], ["AOdzkAWMU4E", "Germans describe their apartment"], ["3KZnAVWL5IQ", "Apartment viewing"]], "a2-arzt": [["Zc22StJ86Bc", "Doctor's Appointment"]], "a2-verkehr": [["S3SRcxJB31Q", "Public Transport (slow)"], ["wnVpyqtIQOE", "Booking a Train Ticket"], ["qTIc0KR4VP0", "Train Ride (slow)"]], "a2-arbeit": [["3vvIqOF-_-s", "At the office"], ["f0oPXEUIOH4", "Formal vs. informal at work"]], "a2-prät": [["fB12-T5jC30", "Verbs with Simple Past"]], "a2-präp": [["dV54jc8K6MU", "16 Verbs + Prepositions"]], "b1-1": [["MBtXt8VeRUk", "How to argue (B2 level)"]], "b1-rel": [["XchW3E0kTPk", "Relative Clauses"]], "b1-umzu": [["etk128eW_84", "zu & um zu"]], "b1-obwohl": [["X6XwtaL_4fE", "obwohl vs. trotzdem"]], "b1-job": [["I1y460_dViU", "Job interview questions"], ["eC4j_v8TBIU", "Job Interviews in Germany"], ["PqLIz7RKEMg", "What are your weaknesses"]], "b2-1": [["uMlagwZP9dw", "Konjunktiv II"], ["ggZnDWlMBJ8", "3 common Subjunctive mistakes"]]};
+const EGPL={"A1": "PLk1fjOl39-50kWobutO8NVFzbw9PHtbbg", "A2": "PLk1fjOl39-5201BUdhtOM_x23poNvLouT", "B1": "PLk1fjOl39-53yooogv6RaJAK29mx7nz1d", "B2": "PLk1fjOl39-51lvdiuQYsLW-0aGIdNNknA"};
+const plUrl=id=>`https://www.youtube.com/playlist?list=${id}`;
+function videoList(){
+  const lv=hearLv.startsWith("A")?["A1","A2"]:["B1","B2"];
+  const a=(url,text)=>`<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
+  return lv.map(v=>`<details class="card" ${v===lv[0]?"open":""}><summary><b>${v} লেসন অনুযায়ী ভিডিও</b></summary><p>${a(plUrl(EGPL[v]),`📂 পুরো ${v} playlist`)}</p>${L.filter(x=>x.lv===v).map(x=>{
+    const list=EGV[x.id];
+    const q="Easy German "+((x.t.match(/\((.*)\)/)||[])[1]||x.t);
+    const links=list?list.map(([id,n])=>`<div>${a("https://www.youtube.com/watch?v="+id,"▶ "+esc(n))}</div>`).join(""):`<div>${a(eg(q),"🔎 চ্যানেলে খুঁজুন")}</div>`;
+    return `<div class="row"><div><div><b>${x.t}</b></div>${links}</div></div>`; }).join("")}</details>`).join("")
+  +`<div class="card"><b>বাড়তি playlist</b><div>${a(plUrl("PLk1fjOl39-53GxQIn1Hxdouokf0J0SDpl"),"Super Easy German")}</div><div>${a(plUrl("PLk1fjOl39-53Sy0xxIHKnQoZLHWb8rbl9"),"Slow German")}</div><div>${a(plUrl("PLk1fjOl39-52ihy3oEHgb6-fI7o5rOww8"),"Grammar")}</div></div>`;
+}
+function hearHtml(){
+  const log=load("shobdo-min",{}), mine=load("shobdo-mine",[]), st=load("shobdo-steps",{}), now=log[today()]||0;
+  const ticked=st.day===today()?st.list:[];
+  const total=Object.values(log).reduce((a,b)=>a+b,0);
+  const week=Array.from({length:7},(_,i)=>{ const d=new Date(); d.setDate(d.getDate()-6+i); return [d.toLocaleDateString("bn-BD",{weekday:"short"}), log[d.toLocaleDateString("en-CA")]||0]; });
+  const [,name,url]=EG.find(x=>x[0]===hearLv);
+  return `<h2>শোনা</h2>
+  <div class="card"><h3>আজ ${now} / ${GOAL} মিনিট ${now>=GOAL?"✅":""}</h3><div class="bar"><i style="width:${Math.min(100,now/GOAL*100)}%"></i></div>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;margin-top:10px">${week.map(([d,m])=>`<div><div class="mute">${d}</div><b>${m||"·"}</b></div>`).join("")}</div>
+    <div class="mute">মোট ${total} মিনিট</div></div>
+  <div class="card"><h3>১. ভিডিও বেছে নিন</h3><div class="levels">${EG.map(x=>`<button data-hlv="${x[0]}" aria-pressed="${x[0]===hearLv}">${x[0]}</button>`).join("")}</div>
+    <p>${name}</p><a href="${url}" target="_blank" rel="noopener">▶ খুলুন</a><div class="mute">ভিডিও: Easy German</div></div>
+  ${videoList()}
+  <div class="card"><h3>২. ধাপগুলো করুন (${ticked.length}/${STEPS.length})</h3>${STEPS.map((t,i)=>`<button class="opt ${ticked.includes(i)?"ok":""}" data-hstep="${i}" aria-pressed="${ticked.includes(i)}">${ticked.includes(i)?"✅":"⬜"} ${t}</button>`).join("")}</div>
+  <div class="card"><h3>৩. সময় যোগ করুন</h3><div class="levels"><button data-min="5">+৫ মিনিট</button><button data-min="10">+১০ মিনিট</button><button data-min="-5">−৫</button></div></div>
+  <div class="card"><h3>৪. নতুন শব্দ</h3>
+    <input id="nw-de" lang="de" placeholder="জার্মান শব্দ" style="width:100%;font:inherit;padding:8px;margin-bottom:6px">
+    <input id="nw-bn" placeholder="বাংলা অর্থ" style="width:100%;font:inherit;padding:8px;margin-bottom:6px">
+    <button data-addword>রিভিশনে যোগ করুন</button>
+    <details><summary>আমার শব্দ (${mine.length})</summary>${mine.map(([de,bn],i)=>`<div class="row"><div><div class="de" lang="de">${esc(de)}</div><div class="mute">${esc(bn)}</div></div><div>${sayBtn(de)} <button data-del="${i}" aria-label="মুছুন">✕</button></div></div>`).reverse().join("")}</details></div>`;
+}
+function hearAct(d){
+  if(d.hlv) hearLv=d.hlv;
+  if(d.hstep!==undefined){ const st=load("shobdo-steps",{}), list=st.day===today()?st.list:[], i=+d.hstep;
+    save("shobdo-steps",{day:today(), list: list.includes(i)?list.filter(x=>x!==i):[...list,i]}); }
+  if(d.min){ const log=load("shobdo-min",{}); log[today()]=Math.max(0,(log[today()]||0)+Number(d.min)); save("shobdo-min",log); }
+  if(d.addword!==undefined){ const de=document.getElementById("nw-de").value.trim(), bn=document.getElementById("nw-bn").value.trim();
+    if(!de||!bn) return note("জার্মান শব্দ আর অর্থ দুটোই লিখুন।");
+    const m=load("shobdo-mine",[]); if(!m.some(w=>w[0]===de)) m.push([de,bn]); save("shobdo-mine",m); }
+  if(d.del!==undefined){ const m=load("shobdo-mine",[]); m.splice(+d.del,1); save("shobdo-mine",m); }
+}
+
+function render() {
+  const back = `<button data-home>← প্রথম পাতা</button>`;
+  if (EXAM.includes(view)) app.innerHTML = examHtml();
+  else if (view==="home" && navTab==="tests") app.innerHTML = navHtml() + testsHtml();
+  else if (view==="home" && navTab==="book") app.innerHTML = navHtml() + bookHtml();
+  else if (view==="home" && navTab==="hear") app.innerHTML = navHtml() + hearHtml();
+  else if (view==="home") {
+    const pos=load("shobdo-pos",null), go=(pos&&L.find(x=>x.id===pos.id))||nextLesson();
+    if (go && !level) level=go.lv;
+    const items=L.filter(x=>x.lv===level), n=L.filter(x=>done.includes(x.id)).length;
+    app.innerHTML = navHtml() + (go?`<button class="big" data-open="${go.id}">${n||pos?"চালিয়ে যান":"এখান থেকে শুরু করুন"}<br><small>${go.lv} · ${go.t}</small></button>`:`<div class="card">সব লেসন শেষ!</div>`)+
+      `<div class="bar"><i style="width:${n/L.length*100}%"></i></div><div class="mute">${n} / ${L.length} লেসন শেষ</div>
+      <div class="levels">${["A1","A2","B1","B2"].map(v=>`<button data-level="${v}" aria-pressed="${v===level}">${v}</button>`).join("")}</div>
+      
+      <div class="list">${items.map((x,i)=>`<button data-open="${x.id}"><span>${i+1}. ${x.t}</span><span>${done.includes(x.id)?"✅":"→"}</span></button>`).join("")}</div>
+      
+      <details class="card"><summary>আরও অনুশীলন</summary><div class="levels">
+      <button data-go="review">🔁 রিভিশন (${dueWords().length})</button><button data-go="listen">👂 শোনা</button><button data-go="speak">🗣 বলা</button>
+      <button data-go="read">📖 পড়া</button><button data-go="write">✍️ লেখা</button></div></details>`;
+  } else if (view==="listen" || view==="read" || view==="mock" || view==="a2test") {
+    const title = {listen:"শোনার অনুশীলন",read:"পড়ার অনুশীলন",mock:"A1 মক টেস্ট (অনুশীলনী, অফিসিয়াল নয়)",a2test:"A2 লেভেল টেস্ট (অনুশীলনী, অফিসিয়াল নয়)"}[view];
+    app.innerHTML = back + `<h2>${title}</h2>` + quizHtml();
+  } else if (view==="speak") {
+    app.innerHTML = back + `<h2>বলার অনুশীলন (${level})</h2><p class="mute">শুনুন, জোরে বলুন, তারপর নিজের ফোনে রেকর্ড করে মিলিয়ে দেখুন।</p>` +
+      speakList.map(([de,bn]) => `<div class="card"><div class="de" lang="de">${de}</div><div class="mute">${bn}</div>${sayBtn(de)}</div>`).join("");
+  } else if (view==="write") {
+    const saved = load("shobdo-write", {});
+    app.innerHTML = back + `<h2>লেখার অনুশীলন (A1)</h2>` + WRITE.map(([task,model],i) => `<div class="card"><h3><label for="w${i}">${task}</label></h3>
+      <textarea id="w${i}" data-write="${i}" rows="4" style="width:100%;font:inherit" lang="de">${esc(saved[i]||"")}</textarea>
+      <details><summary>নমুনা উত্তর দেখুন</summary><p lang="de">${model}</p></details></div>`).join("");
+  } else if (view==="review") {
+    const due = dueWords();
+    if (!due.length) { app.innerHTML = back + `<h2>রিভিশন</h2><div class="card">${allWords().length ? "আজকের রিভিশন শেষ। কাল আবার আসুন।" : "আগে একটি লেসনের কুইজ পাস করুন, তারপর তার শব্দগুলো এখানে আসবে।"}</div>`; return; }
+    const [de,p,bn] = due[0];
+    app.innerHTML = back + `<h2>রিভিশন · বাকি ${due.length}</h2><div class="card flash"><div class="de" lang="de">${de}</div>
+      ${flipped ? `<p><b>${bn}</b><br><span class="mute">${p}</span></p><button data-grade="0">পারিনি</button> <button data-grade="1">পেরেছি</button>` : `<p><button data-flip>অর্থ দেখুন</button></p>`} ${sayBtn(de)}</div>`;
+  } else app.innerHTML = stepHtml();
+}
+
+app.addEventListener("input", e => {
+  if (bookSave(e.target)) return;
+  const k=e.target.dataset.b2;
+  if (k !== undefined) { const t=load("shobdo-b2write",{}); t[k]=e.target.value; save("shobdo-b2write",t);
+    document.getElementById("count"+k).textContent=`${e.target.value.trim().split(/\s+/).filter(Boolean).length} / ${SCHREIBEN[k].min} শব্দ`; return; }
+  if (e.target.dataset.write === undefined) return;
+  const w = load("shobdo-write", {}); w[e.target.dataset.write] = e.target.value; save("shobdo-write", w);
+});
+
+app.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const d = b.dataset;
+  if (d.say !== undefined) return speak(d.say);
+  if (d.pick !== undefined) {
+    if (solved) return;
+    if (d.pick!=="1") { b.classList.add("bad"); document.getElementById("result").textContent="হয়নি, আবার চেষ্টা করুন।"; return; }
+    solved=true; b.classList.add("ok");
+    document.getElementById("result").textContent="ঠিক হয়েছে!";
+    document.getElementById("go").innerHTML='<button class="big" data-step>পরেরটি →</button>';
+    return;
+  }
+  if (d.step !== undefined) {
+    at++; solved=false;
+    if (steps[at].k==="end") { if(!done.includes(lesson.id)){done.push(lesson.id); save("shobdo-done",done);} save("shobdo-pos",null); }
+    else save("shobdo-pos",{id:lesson.id,at});
+    render(); window.scrollTo?.(0,0); return;
+  }
+  if (d.ans !== undefined) {
+    const q = b.closest("[data-q]"); if (q.dataset.locked) return;
+    q.dataset.locked=1; answered++;
+    if (d.ans==="1") score++; else b.classList.add("bad");
+    q.querySelector('[data-ans="1"]').classList.add("ok");
+    if (answered===quiz.length) {
+      const need = view==="lesen"||view==="hoeren" ? 0.6 : 0.7, pass = score >= Math.ceil(quiz.length*need);
+      document.getElementById("result").textContent = `স্কোর ${score}/${quiz.length}। ` + (pass ? "দারুণ, পাস!" : `আরেকবার চেষ্টা করুন (পাস করতে ${need*100}% লাগবে)।`);
+    }
+    return;
+  }
+  if (d.grade !== undefined) {
+    const w = dueWords()[0][0], old = box[w] ? box[w].n : 0;
+    const n = d.grade==="1" ? Math.min(old+1, DAYS.length) : 0;
+    box[w] = {n, due: n ? Date.now()+DAYS[n-1]*DAY : Date.now()+60000};
+    save("shobdo-box", box); flipped=false;
+  }
+  if (d.nav) navTab=d.nav;
+  hearAct(d);
+  if (d.book) bookLv=d.book;
+  if (d.level) level=d.level;
+  if (d.home !== undefined) { view="home"; stopTimer(); window.speechSynthesis?.cancel(); }
+  if (d.hear !== undefined) return readAloud(+d.hear);
+  if (d.topic !== undefined) topic=(topic+1)%SPRECHEN.topics.length;
+  if (d.go) start(d.go);
+  if (d.open) openLesson(d.open);
+  if (d.flip !== undefined) flipped=!flipped;
+  render();
+});
+render();
+</script>
+</body>
+</html>
